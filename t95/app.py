@@ -61,7 +61,7 @@ DEFAULTS = {"address": "", "device_name": "", "last_file": "", "last_dir": "",
             "street": False, "street_step": SV.STEP, "street_limit": SV.LIMIT,
             "profiles": [], "profile": "",
             "ghost_of": "", "ghost_lead": 0, "kid_view": False, "journey": "bergen", "journey_from": 0,
-            "auto_update": True, "version": ""}
+            "auto_update": True, "version": "", "journeys": None}
 LIMITS = {"scale": (0.5, 3.0), "alert": (1, 600), "delay": (0, 600), "sim_factor": (1, 600),
           "mill_countdown": (0, 15), "run_zoom": (9, 19), "street_limit": (0, 1000000),
           "route_speed": (0.5, 25), "route_max": (1, 40), "route_scale": (0.1, 1.0),
@@ -137,6 +137,9 @@ class App(QMainWindow):
         self.profile = next((p for p in self.profiles if p.id == self.settings.get("profile")), self.profiles[0])
         P.migrate(self.lop_dir(), self.profiles[0].id)
         self.journal = P.Journal(P.journal_path(self.lop_dir(), self.profile.id))
+        self.journeys = GM.journeys(self.settings.get("journeys"))      # løpemålene: de innebygde og egne
+        if self.settings.get("journey") not in [j.id for j in self.journeys]:
+            self.settings["journey"] = self.journeys[0].id
         self.record_note = ""           # gladmelding om ny rekord som venter på å bli vist
         self.run_rival: P.Profile | None = None     # løperen ghosten tilhører i løpet som går
         self.run_lead = 0.0             # forspranget på ghosten i det løpet (meter)
@@ -154,6 +157,7 @@ class App(QMainWindow):
         self.state: State | None = None
         self.overlay: Overlay | None = None
         self.run_task = None
+        self.run_stop: threading.Event | None = None
         self.run_segs: list = []
         self.demo = False
         self.run_target = "workout"     # hva Start-knappen starter: "workout" eller "route"
@@ -224,8 +228,6 @@ class App(QMainWindow):
             s["ghost"] = G.LAST
         if s["street_step"] not in SV.STEPS:
             s["street_step"] = SV.STEP
-        if s["journey"] not in GM.JOURNEY:
-            s["journey"] = DEFAULTS["journey"]
         s["ghost_of"] = s["ghost_of"] if isinstance(s["ghost_of"], str) else ""
         s["kid_view"] = bool(s["kid_view"])
         view = s.get("map_view")
@@ -1010,9 +1012,14 @@ class App(QMainWindow):
         factor = float(s["sim_factor"]) if s["simulate"] else 1.0
         self.run_factor = factor
 
+        stop = threading.Event()
+        self.run_task, self.run_stop = None, stop
+
         async def runner():
             self.run_task = asyncio.current_task()
             try:
+                if stop.is_set():       # stoppet før vi kom i gang
+                    raise asyncio.CancelledError
                 await run_workout(mill, segs, state, s["delay"], factor, log, hold_speed=route is not None,
                                   lead=float(s["mill_countdown"]))
             except asyncio.CancelledError:
@@ -1038,6 +1045,8 @@ class App(QMainWindow):
             QTimer.singleShot(500, lambda: self.showMinimized() if self.running else None)
 
     def stop_run(self) -> None:
+        if self.run_stop:               # når løpet ikke har rukket å starte ennå, ser det dette først
+            self.run_stop.set()
         task = self.run_task
         if task and not task.done():
             self.worker.loop.call_soon_threadsafe(task.cancel)
@@ -1075,9 +1084,47 @@ class App(QMainWindow):
 
     def trip(self, people: list | None = None, sim: bool | None = None) -> GM.Trip:
         """Hvor langt familien er kommet på den felles reisen."""
-        journey = GM.JOURNEY.get(self.settings.get("journey"), GM.JOURNEY[DEFAULTS["journey"]])
-        return GM.trip(journey, self.family(sim) if people is None else people,
+        return GM.trip(self.journey(), self.family(sim) if people is None else people,
                        float(self.settings.get("journey_from") or 0))
+
+    def journey(self) -> GM.Journey:
+        """Løpemålet som er valgt."""
+        return next((j for j in self.journeys if j.id == self.settings.get("journey")), self.journeys[0])
+
+    def set_journey(self, jid: str) -> None:
+        if any(j.id == jid for j in self.journeys):
+            self.settings["journey"] = jid
+            self.save_settings()
+            self.page_family.refresh()
+
+    def save_journey(self, journey: GM.Journey) -> bool:
+        """Et nytt løpemål legges sist og velges. Et som finnes fra før (samme id) byttes ut."""
+        ids = [j.id for j in self.journeys]
+        if journey.id in ids:
+            self.journeys[ids.index(journey.id)] = journey
+        elif len(self.journeys) < GM.MAX_JOURNEYS:
+            self.journeys.append(journey)
+            self.settings["journey"] = journey.id
+        else:
+            self.toast(f"Det er plass til {GM.MAX_JOURNEYS} løpemål. Slett et først.", "warn")
+            return False
+        self._store_journeys()
+        return True
+
+    def delete_journey(self, jid: str) -> bool:
+        """Det siste løpemålet kan ikke slettes."""
+        if len(self.journeys) < 2 or not any(j.id == jid for j in self.journeys):
+            return False
+        self.journeys = [j for j in self.journeys if j.id != jid]
+        if self.settings.get("journey") == jid:
+            self.settings["journey"] = self.journeys[0].id
+        self._store_journeys()
+        return True
+
+    def _store_journeys(self) -> None:
+        self.settings["journeys"] = [GM.journey_json(j) for j in self.journeys]
+        self.save_settings()
+        self.page_family.refresh()
 
     def rival(self) -> P.Profile | None:
         """Løperen som er valgt å løpe mot på rutene, eller None når det er ens egne løp."""

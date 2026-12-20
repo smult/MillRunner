@@ -370,6 +370,17 @@ class RunnerTests(AppCase):
         self.assertEqual(len(self.toasts), 3)
         self.assertEqual((a.profile, len(a.profiles)), (far, 2))
 
+    def test_stop_right_after_start_stops_the_run(self):
+        a = self.app
+        a.workout = Workout("Lang", [Step("Løp", "min", 30, 9.0)])
+        a.refresh_all()
+        a.settings["sim_factor"] = 1
+        for _ in range(5):
+            a.start_run()
+            a.stop_run()                                    # før løpet har rukket å komme i gang
+            self.wait(lambda: not a.running, 5)
+            self.assertEqual(a.state.phase, "stopped")
+
     def test_edit_and_delete(self):
         a = self.app
         far = a.profile

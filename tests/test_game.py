@@ -555,10 +555,10 @@ class FamilyAppTests(AppCase):
         page.resize(1100, 700)
         page.grab()                                             # hele siden lar seg tegne
 
-        page.seg_journey.set_value("lillehammer", emit=True)
+        a.set_journey("lillehammer")
         self.assertEqual(a.settings["journey"], "lillehammer")
         self.assertEqual((page.trip.trip.at, page.trip.trip.next_name), (3, "Lillehammer"))
-        page.seg_journey.set_value("norge", emit=True)
+        a.set_journey("norge")
         page.grab()
         page.restart(ask=False)                                 # fra nå av: ingen kilometer ennå
         self.assertGreater(a.settings["journey_from"], now - 5)

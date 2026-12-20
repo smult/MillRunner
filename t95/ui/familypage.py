@@ -5,19 +5,20 @@ from __future__ import annotations
 import math
 import time
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFontMetricsF, QLinearGradient, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
+from PySide6.QtGui import QAction, QColor, QFontMetricsF, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QScrollArea, QVBoxLayout, QWidget
 
 from .. import game as GM
 from .. import profiles as P
 from . import dialogs
 from . import theme as T
 from .fun import paint_emoji, paint_flame, paint_medal, paint_star
+from .journeydialog import JourneyDialog
 from .pages import page_layout
 from .profiledialog import paint_avatar
 from .theme import Icon, font, mix, qc
-from .widgets import Button, Card, Segmented, label
+from .widgets import Button, Card, label
 
 ROW_H = 62
 BADGE_W, BADGE_H = 172, 86
@@ -105,7 +106,8 @@ class TripView(QWidget):
         stops = trip.journey.stops
         n = len(stops)
         left, right, cy = 46.0, self.width() - 46.0, 92.0
-        pts = [QPointF(left + (right - left) * i / (n - 1), cy + 9 * math.sin(i * 1.9)) for i in range(n)]
+        wave = 9 if n <= 9 else 5           # mange steder: slakere svinger
+        pts = [QPointF(left + (right - left) * i / (n - 1), cy + wave * math.sin(i * 1.9)) for i in range(n)]
 
         def road(points: list) -> QPainterPath:
             path = QPainterPath(points[0])
@@ -148,6 +150,7 @@ class TripView(QWidget):
         p.setPen(pen)
         p.drawPath(done)
 
+        wide = max(56.0, min(120.0, 2 * (right - left) / (n - 1) - 10))    # navnene står annenhver oppe og nede
         for i, ((name, dist), pt) in enumerate(zip(stops, pts)):
             got = i <= at
             up = i % 2 == 0
@@ -162,13 +165,13 @@ class TripView(QWidget):
             nxt = i == at + 1
             p.setFont(font(12, 600 if got or nxt else 500))
             p.setPen(QColor(T.TEXT if got else T.ACCENT2 if nxt else T.TEXT3))
-            box = QRectF(pt.x() - 60, pt.y() - 46 if up else pt.y() + 14, 120, 16)
+            box = QRectF(pt.x() - wide / 2, pt.y() - 46 if up else pt.y() + 14, wide, 16)
             align = Qt.AlignHCenter
             if box.left() < 0:
-                box, align = QRectF(2, box.top(), 120, 16), Qt.AlignLeft
+                box, align = QRectF(2, box.top(), wide, 16), Qt.AlignLeft
             elif box.right() > self.width():
-                box, align = QRectF(self.width() - 122, box.top(), 120, 16), Qt.AlignRight
-            p.drawText(box, align | Qt.AlignVCenter, name)
+                box, align = QRectF(self.width() - wide - 2, box.top(), wide, 16), Qt.AlignRight
+            p.drawText(box, align | Qt.AlignVCenter, QFontMetricsF(p.font()).elidedText(name, Qt.ElideRight, wide))
             p.setFont(font(10.5, 500))
             p.setPen(QColor(T.TEXT3))
             p.drawText(box.translated(0, 15), align | Qt.AlignVCenter, f"{dist:g} km" if dist else "start")
@@ -337,11 +340,19 @@ class FamilyPage(QWidget):
         trip = Card(pad=18, spacing=10)
         trip.box.addWidget(label("Felles reise", "subtitle"))
         head = QHBoxLayout()
-        self.seg_journey = Segmented([(j.name, j.id) for j in GM.JOURNEYS], app.settings.get("journey"))
-        self.seg_journey.setToolTip("Alle kilometerne familien løper legges sammen langs denne reisen")
-        self.seg_journey.changed.connect(self._journey_changed)
-        head.addWidget(self.seg_journey)
+        head.setSpacing(8)
+        self.btn_journey = Button("", Icon.CHEVRON, height=32,
+                                  tip="Velg løpemål. Alle kilometerne familien løper legges sammen langs reisen")
+        self.btn_journey.clicked.connect(lambda: self._journey_menu())
+        head.addWidget(self.btn_journey)
+        self.btn_edit = Button("Endre", Icon.EDIT, kind="subtle", height=32, tip="Endre steder og avstander, eller slett")
+        self.btn_edit.clicked.connect(lambda: self.edit_journey())
+        head.addWidget(self.btn_edit)
         head.addStretch(1)
+        self.btn_new = Button("Nytt løpemål", Icon.ADD, height=32,
+                              tip="Lag en egen reise, f.eks. hjemmefra til et sted dere vil nå")
+        self.btn_new.clicked.connect(lambda: self.new_journey())
+        head.addWidget(self.btn_new)
         trip.box.addLayout(head)
         self.trip = TripView()
         trip.box.addWidget(self.trip)
@@ -380,10 +391,53 @@ class FamilyPage(QWidget):
         super().showEvent(e)
         self.refresh()
 
-    def _journey_changed(self, jid) -> None:
-        self.app.settings["journey"] = jid
-        self.app.save_settings()
-        self.refresh()
+    def _journey_menu(self) -> None:
+        app = self.app
+        menu = QMenu(self)
+        now = app.journey()
+        for j in app.journeys:
+            a = QAction(f"{j.name}   ·   {km_text(j.km, 0)}", menu, checkable=True)
+            a.setChecked(j.id == now.id)
+            a.triggered.connect(lambda _=False, jid=j.id: app.set_journey(jid))
+            menu.addAction(a)
+        menu.addSeparator()
+        a = QAction("Nytt løpemål …", menu)
+        a.triggered.connect(lambda: self.new_journey())
+        menu.addAction(a)
+        menu.exec(self.btn_journey.mapToGlobal(QPoint(0, self.btn_journey.height() + 4)))
+
+    def new_journey(self) -> None:
+        app = self.app
+        dlg = JourneyDialog(self, app)
+        if not dlg.exec() or not dlg.journey:
+            return
+        run = sum(km for _, km in app.trip().shares)        # det familien alt har løpt siden forrige start
+        if not app.save_journey(dlg.journey):
+            return
+        if run > 0:
+            self.ask_from_now(dlg.journey, run)
+        app.toast(f"Løpemålet {dlg.journey.name} er lagret.", "ok")
+
+    def ask_from_now(self, journey: GM.Journey, run: float) -> None:
+        """Et nytt løpemål begynner helst på null, men familien kan også ta med det de alt har løpt."""
+        if dialogs.ask(self, "Starte fra null?",
+                       f"Dere har alt løpt {km_text(run)}. Skal «{journey.name}» begynne på null nå, "
+                       "eller skal kilometerne dere har, telle med?",
+                       [("now", "Start fra null", "accent"), ("keep", "Ta med kilometerne", "standard")],
+                       cancel="keep") == "now":
+            self.restart(ask=False)
+
+    def edit_journey(self) -> None:
+        app = self.app
+        now = app.journey()
+        dlg = JourneyDialog(self, app, now)
+        if not dlg.exec():
+            return
+        if dlg.deleted:
+            if app.delete_journey(now.id):
+                app.toast(f"Løpemålet {now.name} er slettet.", "ok")
+        elif dlg.journey:
+            app.save_journey(dlg.journey)
 
     def restart(self, ask: bool = True) -> None:
         if ask and dialogs.ask(self, "Starte reisen på nytt?",
@@ -407,7 +461,8 @@ class FamilyPage(QWidget):
         self.btn_who.setVisible(len(app.profiles) > 1)
 
         trip = app.trip(people)
-        self.seg_journey.set_value(trip.journey.id)
+        if self.btn_journey.text() != trip.journey.name:
+            self.btn_journey.set_content(trip.journey.name, Icon.CHEVRON, "standard")
         self.trip.set_trip(trip)
         if trip.done:
             self.lbl_trip.setText(f"Framme i {trip.journey.stops[-1][0]}! Hele reisen på {km_text(trip.journey.km, 0)} "

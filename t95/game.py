@@ -6,6 +6,7 @@ Alt regnes ut av loggen hver løper har (profiles.Journal). Ingenting her bruker
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -292,6 +293,94 @@ JOURNEYS = (
                                         ("Nordkapp", 2640))),
 )
 JOURNEY = {j.id: j for j in JOURNEYS}
+MAX_STOPS = 13              # start, mål og stedene mellom (flere får ikke plass på veien som tegnes)
+MAX_JOURNEYS = 30
+MAX_PLACE = 28              # tegn i et stedsnavn
+MAX_KM = 50000.0
+
+
+def stage_count(km: float) -> int:
+    """Et passende antall etapper: få på en kort reise, flere på en lang. 60 km gir 4, 320 km gir 8."""
+    return max(2, min(MAX_STOPS - 1, round(math.sqrt(max(0.0, km)) / 2.2)))
+
+
+def even_marks(km: float, n: int) -> list[float]:
+    """Kilometerne der etappene slutter når reisen deles i n like deler. Hele kilometer når reisen er lang nok."""
+    n = max(1, min(MAX_STOPS - 1, int(n)))
+    digits = 0 if km >= 4 * n else 1
+    marks = [round(km * k / n, digits) for k in range(1, n)] + [round(km, digits)]
+    out = []
+    for m in marks:             # like tall etter avrunding (svært kort reise) slås sammen
+        if m > (out[-1] if out else 0.0):
+            out.append(m)
+    return out
+
+
+def clean_stops(rows) -> tuple:
+    """Stedene slik de skal lagres: (navn, km), fra 0 og stigende. ValueError med forklaring når noe er galt."""
+    stops = []
+    try:
+        for name, km in rows:
+            name = " ".join(str(name).split())[:MAX_PLACE].strip()
+            km = round(float(km), 1)
+            if not name:
+                raise ValueError("Alle stedene må ha et navn.")
+            stops.append((name, int(km) if km == int(km) else km))
+    except TypeError:
+        raise ValueError("Stedene kunne ikke leses.") from None
+    if len(stops) < 2:
+        raise ValueError("Reisen må ha både start og mål.")
+    if len(stops) > MAX_STOPS:
+        raise ValueError(f"Reisen kan ha opptil {MAX_STOPS - 1} etapper.")
+    if stops[0][1] != 0:
+        raise ValueError("Reisen må starte på 0 km.")
+    for (_, a), (name, b) in zip(stops, stops[1:]):
+        if not b > a:
+            raise ValueError(f"{name} må ligge lenger ut enn stedet før.")
+    if stops[-1][1] > MAX_KM:
+        raise ValueError("Reisen er for lang.")
+    return tuple(stops)
+
+
+def journey_name(name, stops: tuple) -> str:
+    name = " ".join(str(name or "").split())[:2 * MAX_PLACE + 1].strip()
+    return name or f"{stops[0][0]}–{stops[-1][0]}"
+
+
+def make_journey(name, rows, others, jid: str | None = None) -> Journey:
+    """En ny reise, eller en endret (jid). ValueError med forklaring når den ikke kan brukes."""
+    stops = clean_stops(rows)
+    taken = {j.id for j in others}
+    if jid is None:
+        n = 1
+        while f"egen-{n}" in taken:
+            n += 1
+        jid = f"egen-{n}"
+    return Journey(jid, journey_name(name, stops), stops)
+
+
+def journey_json(j: Journey) -> dict:
+    return {"id": j.id, "name": j.name, "stops": [[n, km] for n, km in j.stops]}
+
+
+def journeys(data) -> list[Journey]:
+    """Reisene slik de står i innstillingene. None (aldri endret) gir de innebygde. Tåler at lista er redigert."""
+    if not isinstance(data, list):
+        return list(JOURNEYS)
+    out, seen = [], set()
+    for d in data:
+        try:
+            jid = str(d["id"])
+            if not jid or jid in seen:
+                continue
+            stops = clean_stops(d["stops"])
+            out.append(Journey(jid, journey_name(d.get("name"), stops), stops))
+            seen.add(jid)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if len(out) == MAX_JOURNEYS:
+            break
+    return out or list(JOURNEYS)
 
 
 @dataclass

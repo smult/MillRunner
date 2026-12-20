@@ -136,9 +136,10 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
 - **Siden Familie** har tre deler:
   - **Ukas tavle** viser ukas kilometer for hver løper, rangert etter forbedring mot løperens eget
     snitt de fire ukene før. Den som forbedrer seg mest, leder, uansett hvor langt de andre løper.
-  - **Felles reise** legger sammen alle kilometerne familien løper langs en reise: Oslo–Lillehammer,
-    Oslo–Bergen eller Norge på langs. Stedene underveis nås etter hvert. Avstandene er omtrentlige.
-    **Start på nytt** lar reisen begynne fra start igjen uten å røre løpene.
+  - **Felles reise** legger sammen alle kilometerne familien løper langs et løpemål: Oslo–Lillehammer,
+    Oslo–Bergen, Norge på langs eller et dere lager selv (se under). Stedene underveis nås etter
+    hvert. Avstandene er omtrentlige. **Start på nytt** lar reisen begynne fra start igjen uten å
+    røre løpene.
   - **Merker** viser merkene og tallene til løperen som er valgt.
 - **Løp mot en annen løpers ghost:** på siden Rute velger du under **Mot** hvem du løper mot. Da
   kan den ene få **forsprang** i meter: til deg (ghosten starter så langt bak startstreken) eller
@@ -147,6 +148,21 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
   stjerner og bare fire store tall: tid, stjerner, meter igjen og medaljen du ligger an til.
 - Løp i testmodus gir stjerner og merker bare i testmodus, så du kan prøve alt uten å røre de
   ekte tallene.
+
+**Egne løpemål**
+- **Nytt løpemål** på siden Familie lager en reise mellom to steder dere velger selv, for eksempel
+  hjemmefra til hytta eller til en by dere vil nå.
+- Skriv **Fra** og **Til** og trykk **Foreslå etapper**. Programmet slår opp de to stedene, finner
+  veien til fots mellom dem og deler den i like lange etapper med navnet på stedet der hver etappe
+  slutter. Det tar omtrent ett sekund per sted.
+- Antall etapper velges ut fra lengden: 2 på en kort tur, 4 på 60 km, 8 på 300 km og høyst 12.
+  Skriv et tall i **Etapper** og trykk **Foreslå etapper** igjen hvis du vil ha flere eller færre.
+- Alt kan rettes for hånd: stedsnavn, kilometer, **Legg til sted** og søppelbøtta for å fjerne et.
+  Du kan også skrive hele reisen selv uten å bruke forslaget, da trengs ikke nett.
+- Knappen med navnet på løpemålet bytter mellom dem. **Endre** åpner det som er valgt, også de
+  innebygde, og der kan det slettes. Ett løpemål blir alltid stående.
+- Når et nytt løpemål lagres og familien alt har kilometer på reisen, spør programmet om det nye
+  skal begynne på null eller om kilometerne skal telle med.
 
 **Løpsloggen: se og slett løp**
 - **Løpslogg** på siden Familie viser alle løpene til løperen som er valgt, nyeste først: økter og
@@ -167,6 +183,9 @@ som bygger på OpenStreetMap: først routing.openstreetmap.de (drevet av FOSSGIS
 den ikke svarer. Begge er gratis og drives på dugnad, så programmet spør bare én gang per punkt du
 setter. Vil du bruke en annen OSRM-tjener, legg adressen i `route_osrm_url` i
 `%APPDATA%\T95\settings.json` (for eksempel `https://din-tjener/route/v1/foot`).
+Når du trykker **Foreslå etapper** for et løpemål, sendes de to stedsnavnene du skrev og punktene
+der etappene slutter til Nominatim (stedsøket til OpenStreetMap), og start og mål sendes til den
+samme rutetjenesten. Det skjer bare når du trykker på knappen, og høyst ett oppslag i sekundet.
 Bruker du Strava, snakker programmet også med strava.com, og en økt sendes dit bare når du trykker
 **Send til Strava**. Det sender ikke noe annet fra seg. Løpere, tidligere løp (ghost) og rekorder
 ligger bare på PC-en.
@@ -282,6 +301,7 @@ python -m venv .venv
 | `t95/street.py` | Gatebilder: adressene til Google, tolking av svarene, telling mot månedsgrensen |
 | `t95/profiles.py` | Løperne og loggen over det de har løpt: rekorder og summer |
 | `t95/game.py` | Leken: stjerner, medaljer, merker, rekker, familietavla og den felles reisen |
+| `t95/places.py` | Forslag til løpemål: stedsøk, veien mellom to steder og stedsnavn underveis |
 | `t95/runlog.py` | Løpsloggen: alle løpene til en løper samlet, og sletting fra logg og ghost-lager |
 | `t95/update.py` | Ny versjon: sjekk mot GitHub, nedlasting med kontroll, og byttet av programfilene |
 | `t95/engine.py` | Kjører økta eller ruta og deler status med GUI og overlay |
@@ -303,6 +323,7 @@ python -m venv .venv
 | `t95/ui/profiledialog.py` | «Hvem skal løpe?», figuren i menyen og dialogen for å endre en løper |
 | `t95/ui/familypage.py` | Siden Familie: ukas tavle, felles reise og merker |
 | `t95/ui/logdialog.py` | Dialogen «Løpslogg»: velg og slett løp |
+| `t95/ui/journeydialog.py` | Dialogen «Nytt løpemål»: forslag til etapper, og retting for hånd |
 | `t95/ui/fun.py` | Tegning av stjerner, medaljer, flammen og konfetti |
 | `t95/ui/elevation.py` | Høydeprofilen med stigningen mølla får |
 | `t95/ui/stravadialog.py` | Dialogen «Hent fra Strava» og samtalen med Strava |
