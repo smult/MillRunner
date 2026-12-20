@@ -1,0 +1,12 @@
+{
+  "name": "8 min med stigende fart",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 5, "speed": 8, "incline": null},
+    {"type": "step", "name": "Løp 1", "unit": "min", "length": 8, "speed": 10, "incline": null},
+    {"type": "step", "name": "Gå", "unit": "min", "length": 2, "speed": 6, "incline": null},
+    {"type": "step", "name": "Løp 2", "unit": "min", "length": 8, "speed": 10.2, "incline": null},
+    {"type": "step", "name": "Gå", "unit": "min", "length": 2, "speed": 6, "incline": null},
+    {"type": "step", "name": "Løp 3", "unit": "min", "length": 8, "speed": 10.4, "incline": null},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 8, "incline": null}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "6 x 400 m i motbakke",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 6, "items": [
+      {"type": "step", "name": "Drag", "unit": "m", "length": 400, "speed": 13, "incline": 3},
+      {"type": "step", "name": "Rolig", "unit": "m", "length": 200, "speed": 6, "incline": 1}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7, "incline": 0}
+  ]
+}

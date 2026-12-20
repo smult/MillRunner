@@ -1,0 +1,11 @@
+{
+  "name": "3 x 8 min",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 5, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 3, "items": [
+      {"type": "step", "name": "Løp", "unit": "min", "length": 8, "speed": 10, "incline": null},
+      {"type": "step", "name": "Gå", "unit": "min", "length": 2, "speed": 6, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 8, "incline": null}
+  ]
+}
