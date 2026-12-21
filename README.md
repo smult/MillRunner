@@ -2,7 +2,7 @@
 
 Windows-program for å lage intervalløkter og løpe ruter på en tredemølle med Bluetooth FTMS
 (laget for Master Fitness T95). Mens økta går vises et overlay øverst på skjermen, også over
-Netflix eller YouTube i fullskjerm. Programmet het T95 Intervall til og med versjon 2.13.
+Netflix eller YouTube i fullskjerm.
 
 ![Fullskjermvisningen under et løp: kart, ghost, fart, kilometertider og høydeprofil](docs/skjermbilder/lopevisning.jpg)
 
