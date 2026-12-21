@@ -1,0 +1,74 @@
+[
+ {
+  "file": "ga-lop-nybegynner.millrunner.json",
+  "description": "Ett minutt rolig løp og to minutter gange, åtte ganger. En snill start for deg som ikke har løpt før."
+ },
+ {
+  "file": "3x8min.millrunner.json",
+  "description": "Tre lange drag på åtte minutter med to minutter gange imellom. Grei å starte med."
+ },
+ {
+  "file": "8min-stigende-fart.millrunner.json",
+  "description": "Tre drag på åtte minutter der farten økes litt for hvert drag."
+ },
+ {
+  "file": "4x4min.millrunner.json",
+  "description": "Klassikeren for kondisjon: fire harde drag på fire minutter, med tre minutter rolig imellom."
+ },
+ {
+  "file": "10x1min.millrunner.json",
+  "description": "Korte, raske drag med like lang pause. Fin økt når du vil ha fart uten at den blir lang."
+ },
+ {
+  "file": "30-30.millrunner.json",
+  "description": "Tretti sekunder raskt og tretti sekunder rolig. Lett å komme gjennom, og god fartstrening."
+ },
+ {
+  "file": "45-15.millrunner.json",
+  "description": "45 sekunder løp og 15 sekunder pause, ti ganger i to serier. Mye tid i høy puls."
+ },
+ {
+  "file": "pyramide.millrunner.json",
+  "description": "Dragene blir lengre opp til fire minutter og kortere igjen. Avveksling hele veien."
+ },
+ {
+  "file": "fartslek-30min.millrunner.json",
+  "description": "Lek med farten: tre minutter friskt, ett rolig, ett minutt raskt og ett rolig, fem ganger."
+ },
+ {
+  "file": "10x400m.millrunner.json",
+  "description": "Banerunder på mølla: ti raske drag på 400 meter med 200 meter rolig mellom hvert."
+ },
+ {
+  "file": "6x400m.millrunner.json",
+  "description": "Seks drag på 400 meter i 3 % motbakke, med rolig gange tilbake."
+ },
+ {
+  "file": "8x800m.millrunner.json",
+  "description": "Åtte drag på 800 meter med 400 meter rolig jogg imellom. Mye brukt fram mot maraton."
+ },
+ {
+  "file": "5x1000m.millrunner.json",
+  "description": "Lange drag på 1000 meter i jevn, hard fart. Tre minutter rolig mellom dragene."
+ },
+ {
+  "file": "terskel-3x10min.millrunner.json",
+  "description": "Lange drag i fart du kan holde lenge: anstrengende, men kontrollert. To minutter pause."
+ },
+ {
+  "file": "terskel-6x6min.millrunner.json",
+  "description": "Seks minutter i terskelfart med bare ett minutt pause. Mye terskeltid uten å bli helt sliten."
+ },
+ {
+  "file": "tempotur-20min.millrunner.json",
+  "description": "Tjue minutter sammenhengende i jevn, frisk fart, med rolig oppvarming og nedløp."
+ },
+ {
+  "file": "bakkedrag-8x2min.millrunner.json",
+  "description": "To minutter i 6 % motbakke i rolig fart, og to minutter flatt imellom. Styrke og puls uten høy fart."
+ },
+ {
+  "file": "progressiv-langtur-60min.millrunner.json",
+  "description": "En time der farten øker litt hvert tjuende minutt. Rolig start, frisk avslutning."
+ }
+]

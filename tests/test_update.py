@@ -342,6 +342,18 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(self.tree(os.path.join(self.stage, "MillRunner")),
                          {k[len(UP.ROOT) + 1:]: v for k, v in NEW_FOLDER.items()})   # nedlastingen er bare kopiert
 
+    def test_folder_gets_new_courses_in_the_subfolder(self):
+        self.write(self.home, self.OLD)
+        self.write(self.home, {"eksempler/ruter/oslo.gpx": b"endret av meg"})
+        new = self.new()
+        self.write(self.stage, {"MillRunner/eksempler/ruter/oslo.gpx": b"ny", "MillRunner/eksempler/ruter/boston.gpx": b"ny",
+                                "MillRunner/eksempler/ruter/ruter.json": b"[]"})
+        UP.finish(os.path.join(self.home, "MillRunner.exe"), new, UP.FOLDER)
+        tree = self.tree(self.home)
+        self.assertEqual({k: v for k, v in tree.items() if k.startswith("eksempler/ruter/")},
+                         {"eksempler/ruter/oslo.gpx": b"endret av meg", "eksempler/ruter/boston.gpx": b"ny",
+                          "eksempler/ruter/ruter.json": b"[]"})
+
     def test_folder_goes_back_when_the_exe_cannot_be_replaced(self):
         self.write(self.home, self.OLD)
         source = self.new()

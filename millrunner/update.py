@@ -430,12 +430,15 @@ def finish(target: str, source: str, kind: str, old_pid: int = 0, wait: float = 
 
 
 def _add_missing(src: str, dst: str) -> None:
-    """Nye eksempeløkter følger med. De som ligger der fra før (kanskje endret) røres ikke.
+    """Nye eksempeløkter og løyper følger med. De som ligger der fra før (kanskje endret) røres ikke.
 
     Eksemplene het noe.t95.json før 2.14. Et gammelt eksempel som er helt likt det nye, fjernes."""
     try:
         os.makedirs(dst, exist_ok=True)
         for n in os.listdir(src):
+            if os.path.isdir(os.path.join(src, n)):         # undermappa med løyper (eksempler/ruter)
+                _add_missing(os.path.join(src, n), os.path.join(dst, n))
+                continue
             if os.path.isfile(os.path.join(src, n)) and not os.path.exists(os.path.join(dst, n)):
                 shutil.copy2(os.path.join(src, n), os.path.join(dst, n))
             if n.endswith(RN.EXT):

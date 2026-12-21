@@ -1,0 +1,11 @@
+{
+  "name": "Gå og løp for nybegynnere",
+  "items": [
+    {"type": "step", "name": "Gå deg varm", "unit": "min", "length": 5, "speed": 5.5, "incline": 1},
+    {"type": "repeat", "count": 8, "items": [
+      {"type": "step", "name": "Løp", "unit": "min", "length": 1, "speed": 8, "incline": null},
+      {"type": "step", "name": "Gå", "unit": "min", "length": 2, "speed": 5.5, "incline": null}
+    ]},
+    {"type": "step", "name": "Gå ned", "unit": "min", "length": 5, "speed": 5, "incline": null}
+  ]
+}

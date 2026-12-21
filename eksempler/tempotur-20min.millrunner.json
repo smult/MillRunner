@@ -1,0 +1,8 @@
+{
+  "name": "Tempotur 20 min",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "step", "name": "Tempo", "unit": "min", "length": 20, "speed": 11, "incline": null},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 10, "speed": 7.5, "incline": null}
+  ]
+}

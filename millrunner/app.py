@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QGridLayout, QHBoxLayo
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from . import activity, editing, ftms, installed
+from . import examples as EX
 from . import game as GM
 from . import ghost as G
 from . import live as L
@@ -360,7 +361,9 @@ class App(QMainWindow):
         names.addLayout(under)
         head.addLayout(names, 10)
         head.addStretch(1)
-        for text, glyph, tip, cmd in (("Ny", Icon.NEW, "Ny økt (Ctrl+N)", self.new_file),
+        for text, glyph, tip, cmd in (("Eksempler", Icon.LIST, "Ferdige intervalløkter å velge blant",
+                                       self.example_dialog),
+                                      ("Ny", Icon.NEW, "Ny økt (Ctrl+N)", self.new_file),
                                       ("Åpne", Icon.OPEN, "Åpne økt (Ctrl+O)", self.open_dialog),
                                       ("Lagre", Icon.SAVE, "Lagre (Ctrl+S)", self.save),
                                       ("", Icon.SAVE_AS, "Lagre som … (Ctrl+Shift+S)", self.save_as)):
@@ -847,6 +850,41 @@ class App(QMainWindow):
         self.dirty = False
         self.refresh_all([(0,)])
         self.nav.set_current(PAGE_EDIT)
+
+    def examples_dir(self) -> str:
+        """Eksemplene som følger med programmet: økter her, og løyper i undermappa ruter."""
+        return os.path.join(resource_dir(), "eksempler")
+
+    def example_dialog(self) -> None:
+        """Lar brukeren velge en av eksempeløktene. Den åpnes som en ny økt som ikke er lagret noe sted."""
+        from .ui.pickdialog import PickDialog, Row
+        found = EX.workouts(self.examples_dir())
+        if not found:
+            self.toast("Fant ingen eksempeløkter.", "warn")
+            return
+        if not self.confirm_discard():
+            return
+        rows = [Row(e.name, e.description, fmt_time(e.seconds), f"{e.meters / 1000:.1f} km".replace(".", ","),
+                    Icon.STOPWATCH, T.ACCENT, e) for e in found]
+        dlg = PickDialog(self, "Eksempeløkter", "Ferdige økter du kan løpe som de er, eller tilpasse og lagre som dine "
+                         "egne.", rows, "Åpne økta",
+                         "Fartene er forslag. Juster dem til ditt eget nivå før du starter.")
+        dlg.exec()
+        if dlg.picked:
+            self.open_example(dlg.picked.path)
+
+    def open_example(self, p: str) -> bool:
+        """Åpner ei eksempeløkt som mal: den får ikke noe filnavn, så Lagre spør hvor den skal ligge."""
+        try:
+            self.workout = Workout.load(p)
+        except (OSError, ValueError, KeyError) as e:
+            dialogs.ask(self, "Kunne ikke åpne eksempelet", f"{p}\n\n{e}")
+            return False
+        self.path = None
+        self.dirty = False
+        self.refresh_all([(0,)] if self.workout.items else None)
+        self.nav.set_current(PAGE_EDIT)
+        return True
 
     def _initial_dir(self) -> str:
         d = self.settings.get("last_dir")

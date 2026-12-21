@@ -23,6 +23,10 @@ med mølle, testmodus og startknappen er alltid synlig. Knappen starter det som 
 står på: **Start økt** på Økt, **Start rute** på Rute.
 
 **Lag økta (siden Økt)**
+- **Eksempler** øverst til høyre har ferdige økter: 4 x 4 min, 10 x 1 min, 45/15, 30/30, pyramide,
+  fartslek, 10 x 400 m, 8 x 800 m, 5 x 1000 m, terskeldrag, tempotur, bakkedrag, progressiv langtur
+  og gå/løp for nybegynnere. Økta åpnes som en kopi som ikke er lagret noe sted, så du kan endre
+  fartene til ditt eget nivå og lagre den som din egen. Fartene i eksemplene er bare forslag.
 - Fyll inn navn, lengde (minutter eller meter), fart og eventuelt stigning i kortet til høyre,
   og trykk **Legg til steg**.
 - Marker et steg i lista for å endre det. Endringene lagres i steget med en gang.
@@ -44,6 +48,8 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
   kan åpnes.
 
 **Løp ei rute (siden Rute)**
+- **Kjente løp** øverst til høyre har løypene til noen kjente løp, klare til å løpes med riktig
+  høydeprofil (se [Kjente løp](#kjente-løp) lenger ned).
 - **Hent fra Strava** viser rutene du har laget i Stravas ruteplanlegger, og laster den du velger rett inn
   med høyder. Se «Koble til Strava» under.
 - **Åpne GPX** laster ei løype fra en GPX-fil (spor, rute eller veipunkter). Har fila høyder, brukes de.
@@ -259,6 +265,32 @@ kort prøveøkt på et halvt minutt, så du ser hvordan det blir.
 
 Innstillingene lagres i `%APPDATA%\MillRunner\settings.json`.
 
+### Kjente løp
+
+Løypene som følger med programmet (knappen **Kjente løp** på siden Rute):
+
+| Løp | Lengde | Kilde |
+|---|---|---|
+| Oslo Maraton 2026 (maraton, halvmaraton og 10 km) | 42,7 / 21,4 / 10,2 km | Arrangørens GPX-filer, [oslomaraton.no](https://oslomaraton.no/loypa/) |
+| Stockholm Marathon 2026 | 42,0 km | Arrangørens GPX-fil, [stockholmmarathon.se](https://stockholmmarathon.se/eng/eng-banan/) |
+| Göteborgsvarvet 2026 (halvmaraton) | 21,0 km | Arrangørens GPX-fil, [goteborgsvarvet.se](https://www.goteborgsvarvet.se/en/track) |
+| Midnight Sun Marathon 2026, Tromsø (maraton og halvmaraton) | 42,2 / 21,0 km | Arrangørens GPX-filer, [msm.no](https://msm.no/midnight-sun-marathon/loypekart-midnight-sun-marathon/) |
+| Boston Marathon | 42,4 km | [OpenStreetMap](https://www.openstreetmap.org/relation/11680552) |
+| Vienna City Marathon | 42,6 km | [OpenStreetMap](https://www.openstreetmap.org/relation/13196961) |
+
+- Lengden er den GPX-fila gir, og kan avvike litt fra den offisielle distansen (fila er tegnet i et
+  kart, løypa er målt med målehjul). Oslo Maraton er to runder av halvmaratonløypa.
+- Høydene i arrangørenes filer er beholdt. Løypene fra OpenStreetMap har høyder fra Open-Meteo
+  (Copernicus DEM), glattet fordi modellen er grov i bygater. Bruer og underganger kan bli feil.
+- Når du åpner ei løype, legges en kopi i `%APPDATA%\MillRunner\kjente-lop`, og den huskes som
+  løperens siste rute på vanlig måte. Ghost og bestetider virker som for andre ruter.
+- MillRunner har ingen tilknytning til arrangørene. Løpsnavnene tilhører arrangørene og brukes bare
+  for å si hvilken løype det er. Løypene fra OpenStreetMap er © OpenStreetMap-bidragsyterne og
+  tilgjengelige under [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Andre løp: mange arrangører legger ut GPX-fil på løypesiden sin. Last den ned og bruk **Åpne GPX**.
+- Filene lages av `tools/make_routes.py` fra kildefilene (adressene står i verktøyet). Når et løp
+  legger om løypa, lastes den nye fila ned og verktøyet kjøres på nytt.
+
 ## Installasjon
 
 `MillRunner-oppsett.exe` legger programmet inn som et vanlig Windows-program:
@@ -298,7 +330,7 @@ utgivelse på GitHub med merket `v<versjon>` og filene `dist\MillRunner-enkeltfi
 `dist\MillRunner.zip` (navnene må være akkurat disse), og oppsettprogrammet `dist\MillRunner-oppsett.exe`:
 
 ```powershell
-gh release create v2.15.0 dist\MillRunner-oppsett.exe dist\MillRunner-enkeltfil.exe dist\MillRunner.zip dist\T95-enkeltfil.exe dist\T95.zip --title "MillRunner 2.15.0" --notes "…"
+gh release create v2.16.0 dist\MillRunner-oppsett.exe dist\MillRunner-enkeltfil.exe dist\MillRunner.zip dist\T95-enkeltfil.exe dist\T95.zip --title "MillRunner 2.16.0" --notes "…"
 ```
 
 Oppsettprogrammet lages av `build.ps1` når [Inno Setup 6](https://jrsoftware.org/isinfo.php) er
@@ -355,6 +387,7 @@ må målene øverst i `millrunner/ui/splash.py` rettes.
 | `millrunner/profiles.py` | Løperne og loggen over det de har løpt: rekorder og summer |
 | `millrunner/game.py` | Leken: stjerner, medaljer, merker, rekker, familietavla og den felles reisen |
 | `millrunner/places.py` | Forslag til løpemål: stedsøk, veien mellom to steder og stedsnavn underveis |
+| `millrunner/examples.py` | Eksemplene som følger med: lista over økter og løypene til kjente løp |
 | `millrunner/rename.py` | Navnebyttet fra T95 Intervall: flytter mappene og retter stiene i innstillingene |
 | `millrunner/runlog.py` | Løpsloggen: alle løpene til en løper samlet, og sletting fra logg og ghost-lager |
 | `millrunner/update.py` | Ny versjon: sjekk mot GitHub, nedlasting med kontroll, og byttet av programfilene |
@@ -386,7 +419,9 @@ må målene øverst i `millrunner/ui/splash.py` rettes.
 | `millrunner/ui/stravadialog.py` | Dialogen «Hent fra Strava» og samtalen med Strava |
 | `millrunner/ui/summary.py` | Dialogen etter økta: send til Strava, importer i Garmin Connect |
 | `millrunner/ui/dialogs.py` | Spørsmål som legger seg over vinduet |
+| `millrunner/ui/pickdialog.py` | Velgeren for eksempeløkter og kjente løp |
 | `tools/make_icon.py` | Lager programikonet `assets/millrunner.ico` |
+| `tools/make_routes.py` | Lager løypene i `eksempler/ruter` fra arrangørenes GPX-filer og OpenStreetMap |
 | `tools/make_splash.py` | Lager oppstartsbildet og bildet i oppsettprogrammet fra `assets/MillRunner.jpg` |
 | `installer/MillRunner.iss` | Oppsettprogrammet (Inno Setup): filer, snarveier, avinstallering |
 | `tools/mill_test.py` | Diagnoseverktøy for kommandolinja (scan, inspect, control) |

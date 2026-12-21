@@ -1,0 +1,11 @@
+{
+  "name": "Terskel 3 x 10 min",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 3, "items": [
+      {"type": "step", "name": "Terskel", "unit": "min", "length": 10, "speed": 11, "incline": null},
+      {"type": "step", "name": "Rolig", "unit": "min", "length": 2, "speed": 6.5, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

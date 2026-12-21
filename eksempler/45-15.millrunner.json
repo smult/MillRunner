@@ -1,0 +1,16 @@
+{
+  "name": "45/15 – 2 x 10 drag",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 10, "items": [
+      {"type": "step", "name": "Drag", "unit": "min", "length": 0.75, "speed": 13, "incline": null},
+      {"type": "step", "name": "Pause", "unit": "min", "length": 0.25, "speed": 5, "incline": null}
+    ]},
+    {"type": "step", "name": "Seriepause", "unit": "min", "length": 3, "speed": 6, "incline": null},
+    {"type": "repeat", "count": 10, "items": [
+      {"type": "step", "name": "Drag", "unit": "min", "length": 0.75, "speed": 13, "incline": null},
+      {"type": "step", "name": "Pause", "unit": "min", "length": 0.25, "speed": 5, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

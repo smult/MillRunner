@@ -13,6 +13,7 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from PySide6.QtWidgets import (QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QMenu, QScrollArea,
                                QVBoxLayout, QWidget)
 
+from .. import examples as EX
 from .. import ghost as G
 from .. import live as L
 from .. import route as R
@@ -183,6 +184,7 @@ class RoutePage(QWidget):
         self.app = app
         self.data_dir = data_dir
         self.strava_dir = os.path.join(data_dir, "strava")     # ruter hentet fra Strava
+        self.race_dir = os.path.join(data_dir, "kjente-lop")   # løypene til kjente løp som er åpnet herfra
         self.strava = None                # opprettes første gang dialogen åpnes
         s = app.settings
         self.route = Route("", [])
@@ -228,7 +230,9 @@ class RoutePage(QWidget):
         names.addWidget(self.lbl_file)
         head.addLayout(names, 10)
         head.addStretch(1)
-        for text, glyph, tip, cmd in (("Hent fra Strava", Icon.DOWNLOAD, "Hent ei av rutene dine fra Strava",
+        for text, glyph, tip, cmd in (("Kjente løp", Icon.FLAG, "Løp løypa til et kjent maraton eller halvmaraton",
+                                       self.race_dialog),
+                                      ("Hent fra Strava", Icon.DOWNLOAD, "Hent ei av rutene dine fra Strava",
                                        self.strava_dialog),
                                       ("Åpne GPX", Icon.OPEN, "Åpne ei løype fra en GPX-fil", self.open_dialog),
                                       ("Lagre GPX", Icon.SAVE, "Lagre ruta som GPX-fil", self.save_dialog)):
@@ -684,13 +688,13 @@ class RoutePage(QWidget):
         self.vertices, self.legs, self.leg_snap = [], [], []
         if self.drawn:
             self._adopt(route)
-        strava = self._from_strava(path)
+        strava, race = self._from_strava(path), self._from_race(path)
         self.source = ("Strava" if strava else "fila") if route.has_elevation else ""
-        if not self.drawn:
+        if not self.drawn and not race:     # løypene som følger med er tynnet på forhånd, uten å korte dem
             route.points = R.thin(route.points)
         self.route = route
         self.app.settings["last_route"] = path
-        if not self.drawn and not strava:
+        if not self.drawn and not strava and not race:
             self.app.settings["route_dir"] = os.path.dirname(path)
         self.app.save_settings()
         self.refresh(fit=True)
@@ -700,6 +704,37 @@ class RoutePage(QWidget):
 
     def _from_strava(self, path: str | None) -> bool:
         return bool(path) and os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.strava_dir)
+
+    def _from_race(self, path: str | None) -> bool:
+        return bool(path) and os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.race_dir)
+
+    def race_dialog(self) -> None:
+        """Lar brukeren velge løypa til et av løpene som følger med, og åpner den som ei vanlig rute."""
+        from .pickdialog import PickDialog, Row
+        found = EX.races(self.app.examples_dir())
+        if not found:
+            self.app.toast("Fant ingen løyper i programmet.", "warn")
+            return
+        colors = {"Maraton": T.ACCENT, "Halvmaraton": T.GREEN}
+        rows = [Row(r.name, "  ·  ".join(t for t in (", ".join(x for x in (r.place, r.country) if x),
+                                                     f"{r.ascent:.0f} m stigning", r.source) if t),
+                    f"{r.km:.1f} km".replace(".", ","), r.kind, Icon.FLAG, colors.get(r.kind, T.INC), r)
+                for r in found]
+        dlg = PickDialog(self, "Kjente løp", "Løp løypa til et kjent løp. Mølla følger høydeprofilen, og du ser "
+                         "hvor i løypa du er underveis.", rows, "Åpne løypa",
+                         "Løypene er fra arrangørenes GPX-filer og OpenStreetMap. MillRunner har ingen "
+                         "tilknytning til arrangørene.")
+        dlg.exec()
+        race = dlg.picked
+        if not race:
+            return
+        try:
+            path = EX.keep(race, self.race_dir)
+        except OSError as e:
+            self.app.toast(f"Kunne ikke hente fram løypa: {e}", "error")
+            return
+        if self.open_file(path):
+            self.app.toast(f"Åpnet «{self.route.name}»", "ok")
 
     def strava_client(self):
         """Samtalen med Strava. Den deles med dialogen etter økta, så en bare kobler til ett sted."""

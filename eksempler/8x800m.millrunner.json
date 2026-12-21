@@ -1,0 +1,11 @@
+{
+  "name": "8 x 800 m",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 8, "items": [
+      {"type": "step", "name": "Drag", "unit": "m", "length": 800, "speed": 12.5, "incline": null},
+      {"type": "step", "name": "Jogg", "unit": "m", "length": 400, "speed": 7, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

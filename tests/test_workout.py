@@ -38,7 +38,9 @@ class WorkoutTests(unittest.TestCase):
 
     def test_examples_load(self):
         d = os.path.join(ROOT, "eksempler")
-        for f in os.listdir(d):
+        files = [f for f in os.listdir(d) if f.endswith(".millrunner.json")]
+        self.assertGreaterEqual(len(files), 15)
+        for f in files:
             w = Workout.load(os.path.join(d, f))
             self.assertTrue(w.segments(), f)
 

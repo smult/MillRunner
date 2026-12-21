@@ -1,0 +1,11 @@
+{
+  "name": "Bakkedrag 8 x 2 min",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 8, "items": [
+      {"type": "step", "name": "Bakke", "unit": "min", "length": 2, "speed": 9, "incline": 6},
+      {"type": "step", "name": "Flatt", "unit": "min", "length": 2, "speed": 6, "incline": 0}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": 0}
+  ]
+}

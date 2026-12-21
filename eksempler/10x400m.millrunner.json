@@ -1,0 +1,11 @@
+{
+  "name": "10 x 400 m",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 10, "items": [
+      {"type": "step", "name": "Drag", "unit": "m", "length": 400, "speed": 14, "incline": null},
+      {"type": "step", "name": "Rolig", "unit": "m", "length": 200, "speed": 6, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

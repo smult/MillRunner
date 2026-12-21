@@ -1,0 +1,9 @@
+{
+  "name": "Progressiv langtur 60 min",
+  "items": [
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 20, "speed": 8.5, "incline": 1},
+    {"type": "step", "name": "Moderat", "unit": "min", "length": 20, "speed": 9.5, "incline": null},
+    {"type": "step", "name": "Friskt", "unit": "min", "length": 15, "speed": 10.5, "incline": null},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

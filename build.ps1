@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 $py = ".\.venv\Scripts\python.exe"
-& $py -m unittest tests.test_workout tests.test_editing tests.test_engine tests.test_units tests.test_activity tests.test_route tests.test_routing tests.test_ghost tests.test_street tests.test_profiles tests.test_game tests.test_runlog tests.test_ownroute tests.test_update tests.test_rename tests.test_journeys tests.test_strava tests.test_splash
+& $py -m unittest tests.test_workout tests.test_editing tests.test_engine tests.test_units tests.test_activity tests.test_route tests.test_routing tests.test_ghost tests.test_street tests.test_profiles tests.test_game tests.test_runlog tests.test_ownroute tests.test_update tests.test_rename tests.test_journeys tests.test_strava tests.test_splash tests.test_examples
 if ($LASTEXITCODE -ne 0) { throw "Testene feilet" }
 & $py tools\make_icon.py
 if ($LASTEXITCODE -ne 0) { throw "Kunne ikke lage ikonet" }

@@ -1,0 +1,11 @@
+{
+  "name": "30/30 – 12 drag",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "repeat", "count": 12, "items": [
+      {"type": "step", "name": "Drag", "unit": "min", "length": 0.5, "speed": 14, "incline": null},
+      {"type": "step", "name": "Rolig", "unit": "min", "length": 0.5, "speed": 6, "incline": null}
+    ]},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Pyramide 1-2-3-4-3-2-1",
+  "items": [
+    {"type": "step", "name": "Oppvarming", "unit": "min", "length": 10, "speed": 8, "incline": 1},
+    {"type": "step", "name": "Drag 1 min", "unit": "min", "length": 1, "speed": 13, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 1, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 2 min", "unit": "min", "length": 2, "speed": 12.5, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 1, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 3 min", "unit": "min", "length": 3, "speed": 12, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 1.5, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 4 min", "unit": "min", "length": 4, "speed": 11.5, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 2, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 3 min", "unit": "min", "length": 3, "speed": 12, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 1.5, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 2 min", "unit": "min", "length": 2, "speed": 12.5, "incline": null},
+    {"type": "step", "name": "Rolig", "unit": "min", "length": 1, "speed": 6, "incline": null},
+    {"type": "step", "name": "Drag 1 min", "unit": "min", "length": 1, "speed": 13, "incline": null},
+    {"type": "step", "name": "Nedløp", "unit": "min", "length": 5, "speed": 7.5, "incline": null}
+  ]
+}

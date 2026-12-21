@@ -52,7 +52,7 @@ Type: filesandordirs; Name: "{app}\_internal"
 Source: "..\dist\MillRunner\MillRunner.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\MillRunner\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; eksemplene kan være endret av brukeren: de som finnes fra før, får ligge
-Source: "..\dist\MillRunner\eksempler\*"; DestDir: "{app}\eksempler"; Flags: onlyifdoesntexist
+Source: "..\dist\MillRunner\eksempler\*"; DestDir: "{app}\eksempler"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\MillRunner"; Filename: "{app}\MillRunner.exe"; AppUserModelID: "MillRunner.App"

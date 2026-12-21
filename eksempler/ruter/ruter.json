@@ -1,0 +1,101 @@
+[
+ {
+  "file": "oslo-maraton-2026.gpx",
+  "name": "Oslo Maraton 2026",
+  "kind": "Maraton",
+  "place": "Oslo",
+  "country": "Norge",
+  "km": 42.71,
+  "ascent": 298,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://oslomaraton.no/loypa/"
+ },
+ {
+  "file": "oslo-halvmaraton-2026.gpx",
+  "name": "Oslo Maraton 2026 – halvmaraton",
+  "kind": "Halvmaraton",
+  "place": "Oslo",
+  "country": "Norge",
+  "km": 21.37,
+  "ascent": 149,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://oslomaraton.no/loypa/"
+ },
+ {
+  "file": "oslo-10km-2026.gpx",
+  "name": "Oslo Maraton 2026 – 10 km",
+  "kind": "10 km",
+  "place": "Oslo",
+  "country": "Norge",
+  "km": 10.21,
+  "ascent": 114,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://oslomaraton.no/loypa/"
+ },
+ {
+  "file": "stockholm-marathon-2026.gpx",
+  "name": "Stockholm Marathon 2026",
+  "kind": "Maraton",
+  "place": "Stockholm",
+  "country": "Sverige",
+  "km": 42.01,
+  "ascent": 196,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://stockholmmarathon.se/eng/eng-banan/"
+ },
+ {
+  "file": "goteborgsvarvet-2026.gpx",
+  "name": "Göteborgsvarvet 2026",
+  "kind": "Halvmaraton",
+  "place": "Göteborg",
+  "country": "Sverige",
+  "km": 21.02,
+  "ascent": 143,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://www.goteborgsvarvet.se/en/track"
+ },
+ {
+  "file": "tromso-midnight-sun-marathon-2026.gpx",
+  "name": "Midnight Sun Marathon 2026",
+  "kind": "Maraton",
+  "place": "Tromsø",
+  "country": "Norge",
+  "km": 42.17,
+  "ascent": 230,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://msm.no/midnight-sun-marathon/loypekart-midnight-sun-marathon/"
+ },
+ {
+  "file": "tromso-midnight-sun-halvmaraton-2026.gpx",
+  "name": "Midnight Sun Marathon 2026 – halvmaraton",
+  "kind": "Halvmaraton",
+  "place": "Tromsø",
+  "country": "Norge",
+  "km": 21.04,
+  "ascent": 142,
+  "source": "Arrangørens GPX-fil",
+  "url": "https://msm.no/midnight-sun-marathon/loypekart-midnight-sun-marathon/"
+ },
+ {
+  "file": "boston-marathon.gpx",
+  "name": "Boston Marathon",
+  "kind": "Maraton",
+  "place": "Boston",
+  "country": "USA",
+  "km": 42.41,
+  "ascent": 208,
+  "source": "OpenStreetMap",
+  "url": "https://www.openstreetmap.org/relation/11680552"
+ },
+ {
+  "file": "wien-marathon.gpx",
+  "name": "Vienna City Marathon",
+  "kind": "Maraton",
+  "place": "Wien",
+  "country": "Østerrike",
+  "km": 42.64,
+  "ascent": 141,
+  "source": "OpenStreetMap",
+  "url": "https://www.openstreetmap.org/relation/13196961"
+ }
+]
