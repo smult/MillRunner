@@ -5,13 +5,13 @@ import time
 import unittest
 from unittest import mock
 
-from t95 import app as appmod
-from t95 import game as GM
-from t95 import ghost as G
-from t95 import profiles as P
-from t95 import runlog as RL
-from t95.ui import logdialog
-from t95.ui.logdialog import LogDialog
+from millrunner import app as appmod
+from millrunner import game as GM
+from millrunner import ghost as G
+from millrunner import profiles as P
+from millrunner import runlog as RL
+from millrunner.ui import logdialog
+from millrunner.ui.logdialog import LogDialog
 from tests.test_ghost import even, qapp, straight
 from tests.test_profiles import AppCase
 

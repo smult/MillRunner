@@ -7,12 +7,12 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication
 
-from t95 import app as appmod
-from t95 import units as U
-from t95.engine import State
-from t95.overlay import build
-from t95.ui import theme
-from t95.workout import Segment, Step, Workout
+from millrunner import app as appmod
+from millrunner import units as U
+from millrunner.engine import State
+from millrunner.overlay import build
+from millrunner.ui import theme
+from millrunner.workout import Segment, Step, Workout
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)

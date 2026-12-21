@@ -7,13 +7,13 @@ import unittest
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtCore import Qt
 
-from t95 import app as appmod
-from t95 import game as GM
-from t95 import ghost as G
-from t95 import live as L
-from t95 import profiles as P
-from t95.ui.familypage import FamilyPage
-from t95.ui.fun import Confetti
+from millrunner import app as appmod
+from millrunner import game as GM
+from millrunner import ghost as G
+from millrunner import live as L
+from millrunner import profiles as P
+from millrunner.ui.familypage import FamilyPage
+from millrunner.ui.fun import Confetti
 from tests.test_ghost import RunViewTests, even, qapp, rows
 from tests.test_profiles import AppCase
 

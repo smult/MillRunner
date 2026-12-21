@@ -7,13 +7,13 @@ import unittest
 import urllib.parse
 from unittest import mock
 
-from t95 import app as appmod
-from t95 import game as GM
-from t95 import places as PL
-from t95 import profiles as P
-from t95 import routing as RT
-from t95.ui import familypage
-from t95.ui.journeydialog import JourneyDialog
+from millrunner import app as appmod
+from millrunner import game as GM
+from millrunner import places as PL
+from millrunner import profiles as P
+from millrunner import routing as RT
+from millrunner.ui import familypage
+from millrunner.ui.journeydialog import JourneyDialog
 from tests.test_ghost import qapp
 from tests.test_profiles import AppCase
 

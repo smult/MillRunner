@@ -11,14 +11,14 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from t95 import __version__
-from t95 import app as appmod
-from t95 import update as UP
+from millrunner import __version__
+from millrunner import app as appmod
+from millrunner import update as UP
 from tests.test_profiles import AppCase
 
 
 def folder_zip(files: dict) -> bytes:
-    """Ei pakke slik mappeutgaven ser ut: T95/T95.exe, T95/_internal/…"""
+    """Ei pakke slik mappeutgaven ser ut: MillRunner/MillRunner.exe, MillRunner/_internal/…"""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for name, data in files.items():
@@ -26,8 +26,11 @@ def folder_zip(files: dict) -> bytes:
     return buf.getvalue()
 
 
-NEW_FOLDER = {"T95/T95.exe": b"ny exe", "T95/_internal/base.dll": b"ny dll", "T95/_internal/PySide6/qt.dll": b"ny qt",
-              "T95/eksempler/3x8min.t95.json": b"ny utgave av eksempelet", "T95/eksempler/pyramide.t95.json": b"nytt"}
+ONE, EXE = UP.ASSETS[UP.ONEFILE], f"{UP.ROOT}/{UP.EXE}"     # enkeltfila, og exe-fila i pakka til mappeutgaven
+NEW_FOLDER = {"MillRunner/MillRunner.exe": b"ny exe", "MillRunner/_internal/base.dll": b"ny dll",
+              "MillRunner/_internal/PySide6/qt.dll": b"ny qt",
+              "MillRunner/eksempler/3x8min.millrunner.json": b"ny utgave av eksempelet",
+              "MillRunner/eksempler/pyramide.millrunner.json": b"nytt"}
 
 
 class FakeGitHub:
@@ -121,7 +124,7 @@ class VersionTests(unittest.TestCase):
 
     def test_kind_of_program(self):
         with tempfile.TemporaryDirectory() as d:
-            exe = os.path.join(d, "T95.exe")
+            exe = os.path.join(d, "MillRunner.exe")
             with mock.patch.object(UP.sys, "frozen", True, create=True), mock.patch.object(UP.sys, "executable", exe):
                 with mock.patch.object(UP.sys, "_MEIPASS", os.path.join(d, "_internal"), create=True):
                     self.assertEqual(UP.install(), UP.Install(UP.FOLDER, exe, d))
@@ -136,19 +139,19 @@ class ReleaseTests(unittest.TestCase):
     def data(self, tag="v3.0.0", **over) -> dict:
         url = UP.DOWNLOADS + f"{tag}/"
         d = {"tag_name": tag, "html_url": f"https://github.com/{UP.REPO}/releases/tag/{tag}", "assets": [
-            {"name": "T95-enkeltfil.exe", "size": 1000, "browser_download_url": url + "T95-enkeltfil.exe",
+            {"name": "MillRunner-enkeltfil.exe", "size": 1000, "browser_download_url": url + "MillRunner-enkeltfil.exe",
              "digest": "sha256:" + "ab" * 32},
-            {"name": "T95.zip", "size": 2000, "browser_download_url": url + "T95.zip"}]}
+            {"name": "MillRunner.zip", "size": 2000, "browser_download_url": url + "MillRunner.zip"}]}
         d.update(over)
         return d
 
     def test_newer_release_gives_the_file_for_this_kind(self):
         r = UP.pick(self.data(), UP.ONEFILE, "2.11.0")
-        self.assertEqual((r.tag, r.version, r.name, r.size, r.sha256), ("v3.0.0", "3.0.0", "T95-enkeltfil.exe", 1000,
+        self.assertEqual((r.tag, r.version, r.name, r.size, r.sha256), ("v3.0.0", "3.0.0", ONE, 1000,
                                                                        "ab" * 32))
-        self.assertTrue(r.url.endswith("/v3.0.0/T95-enkeltfil.exe"))
+        self.assertTrue(r.url.endswith("/v3.0.0/MillRunner-enkeltfil.exe"))
         r = UP.pick(self.data(), UP.FOLDER, "2.11.0")
-        self.assertEqual((r.name, r.size, r.sha256), ("T95.zip", 2000, ""))
+        self.assertEqual((r.name, r.size, r.sha256), ("MillRunner.zip", 2000, ""))
         self.assertIn("/releases/tag/v3.0.0", r.page)
 
     def test_same_or_older_and_unfinished_releases_are_ignored(self):
@@ -160,7 +163,7 @@ class ReleaseTests(unittest.TestCase):
     def test_strange_answers_are_refused(self):
         bad = [[], {"tag_name": "siste"}, self.data(assets=[]), self.data(assets="x")]
         elsewhere = self.data()
-        elsewhere["assets"][0]["browser_download_url"] = "https://example.com/T95-enkeltfil.exe"
+        elsewhere["assets"][0]["browser_download_url"] = "https://example.com/MillRunner-enkeltfil.exe"
         huge = self.data()
         huge["assets"][0]["size"] = UP.MAX_BYTES + 1
         nosize = self.data()
@@ -195,7 +198,7 @@ class NetCase(unittest.TestCase):
 class DownloadTests(NetCase):
     def test_check(self):
         r = self.check()
-        self.assertEqual((r.tag, r.name, r.size), ("v9.1.0", "T95-enkeltfil.exe", len(self.hub.files[r.name])))
+        self.assertEqual((r.tag, r.name, r.size), ("v9.1.0", "MillRunner-enkeltfil.exe", len(self.hub.files[r.name])))
         self.assertEqual(self.hub.agent, UP.USER_AGENT)
         self.assertIsNone(self.check(current="9.1.0"))
         self.hub.mode = "none"
@@ -238,19 +241,19 @@ class DownloadTests(NetCase):
 
     def test_unpack(self):
         os.makedirs(self.base)
-        z = os.path.join(self.base, "T95.zip")
+        z = os.path.join(self.base, "MillRunner.zip")
         with open(z, "wb") as f:
-            f.write(self.hub.files["T95.zip"])
+            f.write(self.hub.files["MillRunner.zip"])
         exe = UP.unpack(z, self.base)
-        self.assertEqual(os.path.normcase(exe), os.path.normcase(os.path.join(self.base, "T95", "T95.exe")))
-        self.assertTrue(os.path.isfile(os.path.join(self.base, "T95", "_internal", "PySide6", "qt.dll")))
-        for files in ({"T95/T95.exe": b"x", "../ute.txt": b"x"}, {"T95/T95.exe": b"x", "T95/../../ute.txt": b"x"},
-                      {"Annet/T95.exe": b"x"}, {"T95/T95.exe": b"x"}, {"T95/_internal/a.dll": b"x"}):
+        self.assertEqual(os.path.normcase(exe), os.path.normcase(os.path.join(self.base, *EXE.split("/"))))
+        self.assertTrue(os.path.isfile(os.path.join(self.base, "MillRunner", "_internal", "PySide6", "qt.dll")))
+        for files in ({EXE: b"x", "../ute.txt": b"x"}, {EXE: b"x", "MillRunner/../../ute.txt": b"x"},
+                      {"Annet/MillRunner.exe": b"x"}, {EXE: b"x"}, {"MillRunner/_internal/a.dll": b"x"}):
             with open(z, "wb") as f:
                 f.write(folder_zip(files))
             with self.assertRaises(UP.UpdateError):
                 UP.unpack(z, self.base)
-            self.assertFalse(os.path.exists(os.path.join(self.base, "T95")))
+            self.assertFalse(os.path.exists(os.path.join(self.base, "MillRunner")))
         with open(z, "wb") as f:
             f.write(b"ikke ei pakke")
         with self.assertRaises(UP.UpdateError):
@@ -260,7 +263,7 @@ class DownloadTests(NetCase):
     def test_stage_and_find_again(self):
         r = self.check()
         exe = UP.stage(r, UP.ONEFILE, self.base, downloads=self.hub.downloads)
-        self.assertEqual(os.path.basename(exe), "T95-enkeltfil.exe")
+        self.assertEqual(os.path.basename(exe), "MillRunner-enkeltfil.exe")
         self.assertEqual(os.path.normcase(UP.ready(self.base, r, UP.ONEFILE)), os.path.normcase(exe))
         self.assertIsNone(UP.ready(self.base, r, UP.FOLDER))
         self.assertIsNone(UP.ready(self.base, UP.Release("v9.2.0", r.name, r.url, r.size, ""), UP.ONEFILE))
@@ -268,7 +271,7 @@ class DownloadTests(NetCase):
 
         rz = self.check(UP.FOLDER)
         exe = UP.stage(rz, UP.FOLDER, self.base, downloads=self.hub.downloads)     # det gamle ryddes bort
-        self.assertEqual(sorted(os.listdir(self.base)), ["T95", UP.MARK])
+        self.assertEqual(sorted(os.listdir(self.base)), ["MillRunner", UP.MARK])
         self.assertEqual(os.path.normcase(UP.ready(self.base, rz, UP.FOLDER)), os.path.normcase(exe))
         os.remove(exe)
         self.assertIsNone(UP.ready(self.base, rz, UP.FOLDER))
@@ -283,7 +286,7 @@ class FinishTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.home = os.path.join(self.tmp.name, "Programmer", "T95")        # der programmet ligger
+        self.home = os.path.join(self.tmp.name, "Programmer", "MillRunner")        # der programmet ligger
         self.stage = os.path.join(self.tmp.name, "oppdatering")             # der det nye er lastet ned
 
     def write(self, root: str, files: dict) -> None:
@@ -303,40 +306,41 @@ class FinishTests(unittest.TestCase):
         return out
 
     def test_single_file(self):
-        self.write(self.home, {"Min T95.exe": b"gammel", "notat.txt": b"mitt"})
-        self.write(self.stage, {"T95-enkeltfil.exe": b"ny"})
-        target = os.path.join(self.home, "Min T95.exe")                     # brukeren har gitt fila et annet navn
-        UP.finish(target, os.path.join(self.stage, "T95-enkeltfil.exe"), UP.ONEFILE)
-        self.assertEqual(self.tree(self.home), {"Min T95.exe": b"ny", "notat.txt": b"mitt"})
+        self.write(self.home, {"Min MillRunner.exe": b"gammel", "notat.txt": b"mitt"})
+        self.write(self.stage, {"MillRunner-enkeltfil.exe": b"ny"})
+        target = os.path.join(self.home, "Min MillRunner.exe")              # brukeren har gitt fila et annet navn
+        UP.finish(target, os.path.join(self.stage, "MillRunner-enkeltfil.exe"), UP.ONEFILE)
+        self.assertEqual(self.tree(self.home), {"Min MillRunner.exe": b"ny", "notat.txt": b"mitt"})
 
     def test_single_file_that_stays_locked_is_left_alone(self):
-        self.write(self.home, {"T95-enkeltfil.exe": b"gammel"})
-        self.write(self.stage, {"T95-enkeltfil.exe": b"ny"})
-        target = os.path.join(self.home, "T95-enkeltfil.exe")
+        self.write(self.home, {"MillRunner-enkeltfil.exe": b"gammel"})
+        self.write(self.stage, {"MillRunner-enkeltfil.exe": b"ny"})
+        target = os.path.join(self.home, "MillRunner-enkeltfil.exe")
         with mock.patch.object(UP.os, "replace", side_effect=PermissionError("i bruk")):
             with self.assertRaises(OSError):
-                UP.finish(target, os.path.join(self.stage, "T95-enkeltfil.exe"), UP.ONEFILE, wait=0.3)
-        self.assertEqual(self.tree(self.home), {"T95-enkeltfil.exe": b"gammel"})
+                UP.finish(target, os.path.join(self.stage, "MillRunner-enkeltfil.exe"), UP.ONEFILE, wait=0.3)
+        self.assertEqual(self.tree(self.home), {"MillRunner-enkeltfil.exe": b"gammel"})
 
-    OLD = {"T95.exe": b"gammel exe", "_internal/base.dll": b"gammel dll", "_internal/borte.dll": b"brukes ikke mer",
-           "eksempler/3x8min.t95.json": b"endret av meg", "eksempler/min.t95.json": b"min egen",
+    OLD = {"MillRunner.exe": b"gammel exe", "_internal/base.dll": b"gammel dll",
+           "_internal/borte.dll": b"brukes ikke mer",
+           "eksempler/3x8min.millrunner.json": b"endret av meg", "eksempler/min.millrunner.json": b"min egen",
            "notat.txt": b"mitt"}
 
     def new(self) -> str:
         self.write(self.stage, {k: v for k, v in NEW_FOLDER.items()})
-        return os.path.join(self.stage, "T95", "T95.exe")
+        return os.path.join(self.stage, "MillRunner", "MillRunner.exe")
 
     def test_folder(self):
         self.write(self.home, self.OLD)
         self.write(self.home, {"_internal.gammel/rest.dll": b"rest etter et avbrutt forsok"})
-        UP.finish(os.path.join(self.home, "T95.exe"), self.new(), UP.FOLDER)
+        UP.finish(os.path.join(self.home, "MillRunner.exe"), self.new(), UP.FOLDER)
         self.assertEqual(self.tree(self.home), {
-            "T95.exe": b"ny exe", "_internal/base.dll": b"ny dll", "_internal/PySide6/qt.dll": b"ny qt",
-            "eksempler/3x8min.t95.json": b"endret av meg",          # mine endringer står
-            "eksempler/min.t95.json": b"min egen", "eksempler/pyramide.t95.json": b"nytt",
+            "MillRunner.exe": b"ny exe", "_internal/base.dll": b"ny dll", "_internal/PySide6/qt.dll": b"ny qt",
+            "eksempler/3x8min.millrunner.json": b"endret av meg",          # mine endringer står
+            "eksempler/min.millrunner.json": b"min egen", "eksempler/pyramide.millrunner.json": b"nytt",
             "notat.txt": b"mitt"})
-        self.assertEqual(self.tree(os.path.join(self.stage, "T95")),
-                         {k[4:]: v for k, v in NEW_FOLDER.items()})  # nedlastingen er ikke flyttet, bare kopiert
+        self.assertEqual(self.tree(os.path.join(self.stage, "MillRunner")),
+                         {k[len(UP.ROOT) + 1:]: v for k, v in NEW_FOLDER.items()})   # nedlastingen er bare kopiert
 
     def test_folder_goes_back_when_the_exe_cannot_be_replaced(self):
         self.write(self.home, self.OLD)
@@ -350,7 +354,7 @@ class FinishTests(unittest.TestCase):
 
         with mock.patch.object(UP.os, "replace", side_effect=replace):
             with self.assertRaises(OSError):
-                UP.finish(os.path.join(self.home, "T95.exe"), source, UP.FOLDER, wait=0.3)
+                UP.finish(os.path.join(self.home, "MillRunner.exe"), source, UP.FOLDER, wait=0.3)
         self.assertEqual(self.tree(self.home), self.OLD)
 
     def test_folder_in_use_is_left_alone(self):
@@ -358,20 +362,20 @@ class FinishTests(unittest.TestCase):
         source = self.new()
         with mock.patch.object(UP.os, "rename", side_effect=PermissionError("i bruk")):
             with self.assertRaises(OSError):
-                UP.finish(os.path.join(self.home, "T95.exe"), source, UP.FOLDER, wait=0.3)
+                UP.finish(os.path.join(self.home, "MillRunner.exe"), source, UP.FOLDER, wait=0.3)
         self.assertEqual(self.tree(self.home), self.OLD)
 
     def test_the_new_program_does_the_change_and_starts_again(self):
-        self.write(self.home, {"T95-enkeltfil.exe": b"gammel"})
-        self.write(self.stage, {"T95-enkeltfil.exe": b"ny", UP.MARK: b'{"tag": "v9.1.0", "kind": "enkeltfil", '
-                                                                      b'"exe": "T95-enkeltfil.exe"}'})
-        target = os.path.join(self.home, "T95-enkeltfil.exe")
-        me = UP.Install(UP.ONEFILE, os.path.join(self.stage, "T95-enkeltfil.exe"), self.stage)
+        self.write(self.home, {"MillRunner-enkeltfil.exe": b"gammel"})
+        self.write(self.stage, {"MillRunner-enkeltfil.exe": b"ny", UP.MARK: b'{"tag": "v9.1.0", "kind": "enkeltfil", '
+                                                                      b'"exe": "MillRunner-enkeltfil.exe"}'})
+        target = os.path.join(self.home, "MillRunner-enkeltfil.exe")
+        me = UP.Install(UP.ONEFILE, os.path.join(self.stage, "MillRunner-enkeltfil.exe"), self.stage)
         started, told = [], []
         start = lambda args, **kw: started.append((args, kw))                 # noqa: E731
         with mock.patch.object(UP, "install", return_value=me):
             self.assertEqual(UP.finish_cli(target, 0, True, self.stage, start, told.append), 0)
-        self.assertEqual((self.tree(self.home), told), ({"T95-enkeltfil.exe": b"ny"}, []))
+        self.assertEqual((self.tree(self.home), told), ({"MillRunner-enkeltfil.exe": b"ny"}, []))
         self.assertEqual(started[0][0], [target])
         self.assertEqual(started[0][1]["env"]["PYINSTALLER_RESET_ENVIRONMENT"], "1")
 
@@ -390,10 +394,11 @@ class FinishTests(unittest.TestCase):
     def test_launch(self):
         started = []
         with mock.patch.dict(os.environ, {"_PYI_ARCHIVE_FILE": "x", "_MEIPASS2": "y"}):
-            UP.launch(r"C:\ny\T95.exe", r"C:\der\T95.exe", True, lambda args, **kw: started.append((args, kw)))
-            UP.launch(r"C:\ny\T95.exe", r"C:\der\T95.exe", False, lambda args, **kw: started.append((args, kw)))
+            new, old = r"C:\ny\MillRunner.exe", r"C:\der\MillRunner.exe"
+            UP.launch(new, old, True, lambda args, **kw: started.append((args, kw)))
+            UP.launch(new, old, False, lambda args, **kw: started.append((args, kw)))
         args, kw = started[0]
-        self.assertEqual(args, [r"C:\ny\T95.exe", "--finish-update", r"C:\der\T95.exe", "--old-pid", str(os.getpid()),
+        self.assertEqual(args, [new, "--finish-update", old, "--old-pid", str(os.getpid()),
                                 "--restart"])
         self.assertEqual(kw["cwd"], r"C:\ny")
         self.assertNotIn("_PYI_ARCHIVE_FILE", kw["env"])
@@ -405,16 +410,16 @@ class FinishTests(unittest.TestCase):
     def test_arguments(self):
         with mock.patch.object(appmod.UP, "finish_cli", return_value=7) as fin:
             with self.assertRaises(SystemExit) as stop:
-                appmod.main(["--finish-update", r"C:\der\T95.exe", "--old-pid", "123", "--restart"])
+                appmod.main(["--finish-update", r"C:\der\MillRunner.exe", "--old-pid", "123", "--restart"])
         self.assertEqual(stop.exception.code, 7)
-        self.assertEqual(fin.call_args[0][:3], (r"C:\der\T95.exe", 123, True))
+        self.assertEqual(fin.call_args[0][:3], (r"C:\der\MillRunner.exe", 123, True))
 
 
 class UpdaterTests(NetCase):
     def updater(self, current="2.11.0", kind=UP.ONEFILE) -> UP.Updater:
         home = os.path.join(self.tmp.name, "hjemme")
         os.makedirs(home, exist_ok=True)
-        inst = UP.Install(kind, os.path.join(home, "T95.exe"), home)
+        inst = UP.Install(kind, os.path.join(home, "MillRunner.exe"), home)
         return UP.Updater(self.base, current, inst, self.hub.api, self.hub.downloads)
 
     def run_it(self, u: UP.Updater, manual=False) -> str:
@@ -431,7 +436,7 @@ class UpdaterTests(NetCase):
         self.assertEqual(self.run_it(u), UP.READY)
         self.assertEqual((u.release.version, u.progress, self.hub.downloads_made()), ("9.1.0", 1.0, 1))
         with open(u.staged, "rb") as f:
-            self.assertEqual(f.read(), self.hub.files["T95-enkeltfil.exe"])
+            self.assertEqual(f.read(), self.hub.files["MillRunner-enkeltfil.exe"])
         self.assertTrue(u.start(manual=True))                       # ligger klar: sier bare fra på nytt
         self.assertTrue(u.take())
         again = self.updater()                                      # neste gang programmet starter
@@ -447,12 +452,12 @@ class UpdaterTests(NetCase):
     def test_folder_program_gets_the_package(self):
         u = self.updater(kind=UP.FOLDER)
         self.assertEqual(self.run_it(u), UP.READY)
-        self.assertEqual(os.path.normcase(u.staged), os.path.normcase(os.path.join(self.base, "T95", "T95.exe")))
-        self.assertTrue(os.path.isdir(os.path.join(self.base, "T95", "_internal")))
+        self.assertEqual(os.path.normcase(u.staged), os.path.normcase(os.path.join(self.base, *EXE.split("/"))))
+        self.assertTrue(os.path.isdir(os.path.join(self.base, "MillRunner", "_internal")))
 
     def test_up_to_date_cleans_up(self):
         os.makedirs(self.base)
-        for name in ("T95-enkeltfil.exe", UP.MARK, UP.FAILED):
+        for name in ("MillRunner-enkeltfil.exe", UP.MARK, UP.FAILED):
             with open(os.path.join(self.base, name), "w") as f:
                 f.write("rest")
         u = self.updater(current="9.1.0")
@@ -507,7 +512,7 @@ class UpdateAppTests(AppCase):
         home = os.path.join(self.tmp.name, "hjemme")
         os.makedirs(home, exist_ok=True)
         a.updater = UP.Updater(os.path.join(self.tmp.name, "oppdatering"), current,
-                               UP.Install(UP.ONEFILE, os.path.join(home, "T95.exe"), home),
+                               UP.Install(UP.ONEFILE, os.path.join(home, "MillRunner.exe"), home),
                                self.hub.api, self.hub.downloads)
         return a
 
@@ -617,7 +622,7 @@ class UpdateAppTests(AppCase):
             self.settle()
         self.assertIn("kan ikke installeres automatisk", self.toasts[-1][0])
         self.assertEqual(a.page_settings.btn_update.text(), "Åpne nedlasting")
-        with mock.patch("t95.ui.pages.QDesktopServices.openUrl") as web:
+        with mock.patch("millrunner.ui.pages.QDesktopServices.openUrl") as web:
             a.page_settings.btn_update.click()
         self.assertIn("github.com", web.call_args[0][0].toString())
 

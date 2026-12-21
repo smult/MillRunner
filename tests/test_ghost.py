@@ -16,19 +16,19 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QImage, QKeyEvent, QPainter
 from PySide6.QtWidgets import QApplication
 
-from t95 import app as appmod
-from t95 import ghost as G
-from t95 import live as L
-from t95 import route as R
-from t95 import units as U
-from t95.engine import State
-from t95.ftms import decode_treadmill_data
-from t95.hotkey import GlobalHotkey
-from t95.overlay import DIM, GREEN, UP, build
-from t95.route import Route
-from t95.ui import runview, theme
-from t95.ui.mapview import Tiles
-from t95.ui.runview import RunView
+from millrunner import app as appmod
+from millrunner import ghost as G
+from millrunner import live as L
+from millrunner import route as R
+from millrunner import units as U
+from millrunner.engine import State
+from millrunner.ftms import decode_treadmill_data
+from millrunner.hotkey import GlobalHotkey
+from millrunner.overlay import DIM, GREEN, UP, build
+from millrunner.route import Route
+from millrunner.ui import runview, theme
+from millrunner.ui.mapview import Tiles
+from millrunner.ui.runview import RunView
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)

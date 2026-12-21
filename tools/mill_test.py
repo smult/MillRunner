@@ -8,10 +8,10 @@ Sjekker om tredemølla:
   4. faktisk adlyder en stigningskommando
 
 Bruk:
-  python t95_test.py scan                       # finn tredemølla, noter adressen
-  python t95_test.py inspect <adresse>          # les funksjoner og data, endrer ingenting
-  python t95_test.py control <adresse> --incline 2   # prøv å sette stigning til 2 %
-  python t95_test.py control <adresse> --incline 2 --speed 4   # også fart (spør om bekreftelse)
+  python mill_test.py scan                       # finn tredemølla, noter adressen
+  python mill_test.py inspect <adresse>          # les funksjoner og data, endrer ingenting
+  python mill_test.py control <adresse> --incline 2   # prøv å sette stigning til 2 %
+  python mill_test.py control <adresse> --incline 2 --speed 4   # også fart (spør om bekreftelse)
 
 Krav: pip install bleak
 Lukk Kinomap/Zwift/mobilapper først: tredemølla tillater som regel bare én tilkobling.

@@ -1,4 +1,4 @@
-"""T95 Intervall: lag intervalløkter og kjør dem på tredemølla med overlay."""
+"""MillRunner: lag intervalløkter og kjør dem på tredemølla med overlay."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from . import game as GM
 from . import ghost as G
 from . import live as L
 from . import profiles as P
+from . import rename as RN
 from . import runlog as RL
 from . import street as SV
 from . import units as U
@@ -47,10 +48,14 @@ from .ui.widgets import (Button, Card, ElideLabel, NavRail, ProgressLine, Segmen
                          Switch, Toast, fmt_num, label, logo_icon, unit_button)
 from .workout import UNITS, Repeat, Segment, Step, Workout, fmt_time, parse_float, parse_minutes
 
-APP = "T95 Intervall"
-SETTINGS_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "T95")
+APP = "MillRunner"
+_ROAMING, _LOCAL = os.environ.get("APPDATA") or os.path.expanduser("~"), os.environ.get("LOCALAPPDATA")
+SETTINGS_DIR = os.path.join(_ROAMING, APP)
 SETTINGS_PATH = os.path.join(SETTINGS_DIR, "settings.json")
-CACHE_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or SETTINGS_DIR, "T95")   # kartfliser (kan slettes)
+CACHE_DIR = os.path.join(_LOCAL or SETTINGS_DIR, APP)   # kartfliser (kan slettes)
+# mappene under navnet programmet hadde før (se rename.py)
+OLD_SETTINGS_DIR = os.path.join(_ROAMING, RN.OLD)
+OLD_CACHE_DIR = os.path.join(_LOCAL, RN.OLD) if _LOCAL else ""
 DEFAULTS = {"address": "", "device_name": "", "last_file": "", "last_dir": "",
             "position": "topright", "scale": 1.0, "alert": 20, "delay": 10,
             "simulate": False, "sim_factor": 1, "minimize": True,
@@ -67,13 +72,43 @@ LIMITS = {"scale": (0.5, 3.0), "alert": (1, 600), "delay": (0, 600), "sim_factor
           "route_speed": (0.5, 25), "route_max": (1, 40), "route_scale": (0.1, 1.0),
           "ghost_lead": (-5000, 5000), "journey_from": (0, 1e11)}
 TEMPOS = (1, 5, 10, 30, 60)
-FILTER_OPEN = "T95-økt (*.t95.json);;JSON (*.json);;Tekstfil, gammelt format (*.txt);;Alle filer (*.*)"
-FILTER_SAVE = "T95-økt (*.t95.json);;JSON (*.json)"
+FILTER_OPEN = ("MillRunner-økt (*.millrunner.json *.t95.json);;JSON (*.json);;Tekstfil, gammelt format (*.txt);;"
+               "Alle filer (*.*)")       # .t95.json: øktene fra da programmet het T95 Intervall
+FILTER_SAVE = "MillRunner-økt (*.millrunner.json);;JSON (*.json)"
 PAGE_EDIT, PAGE_ROUTE, PAGE_FAMILY, PAGE_DEVICE, PAGE_SETTINGS = 0, 1, 2, 3, 4
 SKIP_KEY = "N"      # Ctrl+Alt+N hopper til neste del, også når et annet program ligger fremst
 
 # kort prøveøkt for «Forhåndsvis overlay»
 DEMO = [Segment("Oppvarming", "min", 0.2, 8.0, 1.0), Segment("Drag 1/3", "min", 0.2, 12.0, None)]
+
+
+def documents() -> str:
+    return QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation) or os.path.expanduser("~")
+
+
+def migrate() -> None:
+    """Flytter innstillinger, løp, aktiviteter og mellomlager fra mappene programmet brukte da det het T95.
+
+    Kalles når programmet starter. Etter første gang er det ingenting igjen å flytte."""
+    global SETTINGS_DIR, SETTINGS_PATH
+    moves = []
+    if RN.move(OLD_SETTINGS_DIR, SETTINGS_DIR, 2.0):
+        moves.append((OLD_SETTINGS_DIR, SETTINGS_DIR))
+    elif os.path.isdir(OLD_SETTINGS_DIR) and not os.path.lexists(SETTINGS_DIR):
+        # i bruk akkurat nå: bruk mappa der den ligger denne gangen, og prøv igjen neste gang programmet starter
+        SETTINGS_DIR = OLD_SETTINGS_DIR
+        SETTINGS_PATH = os.path.join(SETTINGS_DIR, "settings.json")
+    docs = documents()
+    old_docs = os.path.join(docs, RN.OLD)
+    if RN.move(os.path.join(old_docs, "Aktiviteter"), os.path.join(docs, APP, "Aktiviteter")):
+        moves.append((os.path.join(old_docs, "Aktiviteter"), os.path.join(docs, APP, "Aktiviteter")))
+        try:
+            os.rmdir(old_docs)          # bare når den er tom: annet du har lagt der, blir liggende
+        except OSError:
+            pass
+    if moves:
+        RN.fix_settings(SETTINGS_PATH, moves)
+    RN.move_cache(OLD_CACHE_DIR, CACHE_DIR, 3.0)
 
 
 def resource_dir() -> str:
@@ -188,11 +223,11 @@ class App(QMainWindow):
         self._bind_keys()
         T.style_window(self)
 
-        start = args.open or self.settings.get("last_file")
+        start = args.open or RN.renamed(self.settings.get("last_file"))
         if start and os.path.exists(start):
             self.open_file(start)
         else:
-            ex = os.path.join(resource_dir(), "eksempler", "3x8min.t95.json")
+            ex = os.path.join(resource_dir(), "eksempler", "3x8min.millrunner.json")
             if os.path.exists(ex):
                 self.workout = Workout.load(ex)
                 self.path = None
@@ -839,7 +874,7 @@ class App(QMainWindow):
 
     def own_workout(self, p: P.Profile) -> str | None:
         """Økta løperen brukte sist, hvis det er ei annen enn den som vises. None: den som vises blir stående."""
-        last = p.prefs.get("last_file")
+        last = RN.renamed(p.prefs.get("last_file"))
         if not isinstance(last, str) or not last or not os.path.exists(last):
             return None
         return None if self.path and os.path.normcase(last) == os.path.normcase(self.path) else last
@@ -861,13 +896,13 @@ class App(QMainWindow):
 
     def save_as(self) -> bool:
         safe = "".join(ch for ch in self.workout.name if ch not in '<>:"/\\|?*').strip() or "okt"
-        p, _ = QFileDialog.getSaveFileName(self, "Lagre økt", os.path.join(self._initial_dir(), f"{safe}.t95.json"),
+        p, _ = QFileDialog.getSaveFileName(self, "Lagre økt", os.path.join(self._initial_dir(), f"{safe}.millrunner.json"),
                                            FILTER_SAVE)
         if not p:
             return False
         p = os.path.normpath(p)
         if "." not in os.path.basename(p):
-            p += ".t95.json"
+            p += ".millrunner.json"
         self.path = p
         self.settings["last_dir"] = os.path.dirname(p)
         return self.save()
@@ -1460,8 +1495,9 @@ class App(QMainWindow):
 
     # ------------------------------------------------------------ økta etterpå
     def activity_dir(self) -> str:
-        docs = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation) or os.path.expanduser("~")
-        return self.settings.get("activity_dir") or os.path.join(docs, "T95", "Aktiviteter")
+        new, old = (os.path.join(documents(), name, "Aktiviteter") for name in (APP, RN.OLD))
+        # den gamle mappa brukes bare hvis den ikke lot seg flytte da programmet byttet navn
+        return self.settings.get("activity_dir") or (old if os.path.isdir(old) and not os.path.isdir(new) else new)
 
     def _should_save(self) -> bool:
         return not self.demo and not self.run_sim and bool(self.settings["save_activity"])
@@ -1679,7 +1715,7 @@ class App(QMainWindow):
 # ====================================================================== main
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="T95")
+    ap = argparse.ArgumentParser(prog="MillRunner")
     ap.add_argument("--open", help="økt-fil å åpne")
     ap.add_argument("--simulate", type=float, help="kjør i testmodus med dette tempoet")
     ap.add_argument("--autostart", action="store_true", help="start økta med en gang (for testing)")
@@ -1689,7 +1725,8 @@ def main(argv=None) -> None:
     ap.add_argument("--restart", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.finish_update:      # vi er den nye utgaven, startet fra nedlastingsmappa for å bytte ut den gamle
-        sys.exit(UP.finish_cli(args.finish_update, args.old_pid, args.restart, os.path.join(CACHE_DIR, "oppdatering")))
+        base = UP.staging(sys.executable, os.path.join(CACHE_DIR, "oppdatering"))
+        sys.exit(UP.finish_cli(args.finish_update, args.old_pid, args.restart, base))
     if args.selftest:  # sjekker at Bluetooth-biblioteket er med (brukes etter bygging av exe)
         try:
             rows = asyncio.run(ftms.scan(2))
@@ -1701,12 +1738,13 @@ def main(argv=None) -> None:
         return
     if sys.platform == "win32":
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("T95.Intervall")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("MillRunner.App")
         except Exception:  # noqa: BLE001
             pass
     app = QApplication(sys.argv[:1])
     app.setApplicationName(APP)
     T.apply(app)
+    migrate()
     win = App(args)
     win.show()
     QTimer.singleShot(250, win.ask_runner)

@@ -3,9 +3,9 @@ import asyncio
 import unittest
 from unittest import mock
 
-from t95 import engine
-from t95.engine import State, run_workout
-from t95.workout import Segment
+from millrunner import engine
+from millrunner.engine import State, run_workout
+from millrunner.workout import Segment
 
 
 class RealisticMill:
@@ -141,7 +141,7 @@ class SpeedArrivesTests(unittest.TestCase):
         self.assertEqual(mill.sent, [(8.0, True), (12.0, True), (6.0, True)])
 
     def test_overlay_and_status_know_the_starting_phase(self):
-        from t95.overlay import build
+        from millrunner.overlay import build
         panel = build(State(segs=SHORT, phase="starting"), 20)
         self.assertIn("Mølla starter", " | ".join(t for row in panel.rows for t, _, _ in row))
 
@@ -152,7 +152,7 @@ class SkipTests(unittest.TestCase):
 
     def drive(self, segs, presses, hold_speed=False):
         """Kjører økta og «trykker» hopp på de oppgitte tidspunktene (sekunder etter start)."""
-        from t95.ftms import SimulatedTreadmill
+        from millrunner.ftms import SimulatedTreadmill
         mill = SimulatedTreadmill(log=lambda m: None)
         state = State(segs=segs)
         logs: list[str] = []

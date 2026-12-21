@@ -1,15 +1,16 @@
-# T95 Intervall
+# MillRunner
 
 Windows-program for å lage intervalløkter og løpe ruter på en tredemølle med Bluetooth FTMS
 (laget for Master Fitness T95). Mens økta går vises et overlay øverst på skjermen, også over
-Netflix eller YouTube i fullskjerm.
+Netflix eller YouTube i fullskjerm. Programmet het T95 Intervall til og med versjon 2.13.
 
 ## Bruk
 
-Start `dist\T95\T95.exe`, eller kjør `T95.pyw` med Python.
+Start `dist\MillRunner\MillRunner.exe`, eller kjør `MillRunner.pyw` med Python.
 
-Skal programmet over på en annen PC, kopierer du `dist\T95-enkeltfil.exe`. Den klarer seg alene.
-`dist\T95\T95.exe` starter raskere, men virker bare når hele mappa `dist\T95` (med `_internal`) følger med.
+Skal programmet over på en annen PC, kopierer du `dist\MillRunner-enkeltfil.exe`. Den klarer seg alene.
+`dist\MillRunner\MillRunner.exe` starter raskere, men virker bare når hele mappa `dist\MillRunner`
+(med `_internal`) følger med.
 
 Menyen til venstre har fire sider: **Økt**, **Rute**, **Mølle** og **Innstillinger**. Feltet nederst
 med mølle, testmodus og startknappen er alltid synlig. Knappen starter det som hører til siden du
@@ -33,7 +34,8 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
 - Profilen viser fart (søyler) og stigning (gul linje øverst) over tid. Klikk på en søyle for å
   markere steget. Mens økta går viser en markør hvor langt du har kommet.
 - Hurtigtaster: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+D (dupliser), Delete, Alt+pil opp/ned (flytt).
-- Økter lagres som `.t95.json`. Det gamle tekstformatet (`.txt`) kan åpnes.
+- Økter lagres som `.millrunner.json`. Økter lagret som `.t95.json` og det gamle tekstformatet (`.txt`)
+  kan åpnes.
 
 **Løp ei rute (siden Rute)**
 - **Hent fra Strava** viser rutene du har laget i Stravas ruteplanlegger, og laster den du velger rett inn
@@ -77,7 +79,7 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
   lagret på nytt eller hentet en gang til. Samme løype motsatt vei regnes som ei annen rute.
 - Løp kortere enn ett minutt eller 200 meter huskes ikke. Løp i testmodus huskes, men brukes bare
   som ghost i testmodus, så du kan prøve hvordan det virker uten å løpe.
-- Løpene lagres i `%APPDATA%\T95\lop`, i ei mappe per løper, med én fil per rute og de 30 siste
+- Løpene lagres i `%APPDATA%\MillRunner\lop`, i ei mappe per løper, med én fil per rute og de 30 siste
   løpene. Slett fila for å begynne på nytt.
 - Mens en økt eller ei rute går, holder programmet PC-en våken, og skjermen på når fullskjerm vises.
 
@@ -99,7 +101,7 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
   eller 40 meter velges under Innstillinger. Oppslaget som sier om det finnes et bilde er gratis, og
   programmet henter ikke samme bilde om igjen for hvert punkt.
 - Bildene lagres ikke på PC-en (Googles vilkår tillater ikke det), så de hentes på nytt hver gang.
-  Nøkkelen lagres kryptert i `%APPDATA%\T95\google.json`.
+  Nøkkelen lagres kryptert i `%APPDATA%\MillRunner\google.json`.
 - I testmodus hentes det bare bilder når tempoet er ×5 eller lavere, så et raskt prøveløp ikke
   bruker opp kvoten.
 
@@ -175,14 +177,14 @@ står på: **Start økt** på Økt, **Start rute** på Rute.
 - Filene med lagrede økter (FIT) og det som er sendt til Strava, røres ikke.
 
 Kart og høyder hentes fra nettet (Kartverket, OpenStreetMap og Open-Meteo), så siden Rute trenger
-internett første gang et område vises. Kartbitene mellomlagres i `%LOCALAPPDATA%\T95`. Karttjenesten
+internett første gang et område vises. Kartbitene mellomlagres i `%LOCALAPPDATA%\MillRunner`. Karttjenesten
 ser hvilket område du ser på, og koordinatene til ruter uten høyder sendes til høydetjenesten.
 Har du slått på gatebilder, sendes stedene langs ruta du løper til Google sammen med nøkkelen din.
 Når du tegner med **Følg vei og sti**, sendes de to punktene strekningen går mellom til en rutetjeneste
 som bygger på OpenStreetMap: først routing.openstreetmap.de (drevet av FOSSGIS), og brouter.de hvis
 den ikke svarer. Begge er gratis og drives på dugnad, så programmet spør bare én gang per punkt du
 setter. Vil du bruke en annen OSRM-tjener, legg adressen i `route_osrm_url` i
-`%APPDATA%\T95\settings.json` (for eksempel `https://din-tjener/route/v1/foot`).
+`%APPDATA%\MillRunner\settings.json` (for eksempel `https://din-tjener/route/v1/foot`).
 Når du trykker **Foreslå etapper** for et løpemål, sendes de to stedsnavnene du skrev og punktene
 der etappene slutter til Nominatim (stedsøket til OpenStreetMap), og start og mål sendes til den
 samme rutetjenesten. Det skjer bare når du trykker på knappen, og høyst ett oppslag i sekundet.
@@ -194,14 +196,14 @@ ligger bare på PC-en.
 1. Trykk **Hent fra Strava** på siden Rute, og så **Åpne siden**. Da åpnes strava.com/settings/api.
 2. Opprett en app der. Navn, kategori og nettsted kan være hva som helst. I feltet
    *Authorization Callback Domain* skriver du `localhost`.
-3. Kopier *Client ID* og *Client Secret* fra siden og lim dem inn i T95.
+3. Kopier *Client ID* og *Client Secret* fra siden og lim dem inn i MillRunner.
 4. Trykk **Koble til Strava** og godkjenn i nettleseren. La hakene stå på: uten private ruter vises
    bare åpne ruter, og uten opplasting kan ikke økter sendes til Strava.
 
 Etterpå holder det å trykke **Hent fra Strava** og velge rute. Lista kan søkes i, og viser løp, gange og
-fotturer hvis du ikke velger «Alle». T95 leser ruter, og laster bare opp en økt når du selv trykker
+fotturer hvis du ikke velger «Alle». MillRunner leser ruter, og laster bare opp en økt når du selv trykker
 **Send til Strava** etter økta. Nøklene lagres kryptert for Windows-brukeren din i
-`%APPDATA%\T95\strava.json`, og **Koble fra** sletter dem. Tilgangen kan også fjernes på strava.com
+`%APPDATA%\MillRunner\strava.json`, og **Koble fra** sletter dem. Tilgangen kan også fjernes på strava.com
 under Innstillinger → Mine apper.
 
 **Kjør økta**
@@ -225,14 +227,14 @@ standard, 0 slår det av). Loggen på siden Mølle viser hvor lenge mølla fakti
 
 **Etter økta: Strava og Garmin Connect**
 - Når en økt eller ei rute er ferdig (eller stoppet), lagres den som en FIT-fil i
-  `Dokumenter\T95\Aktiviteter`, med tid, distanse, fart og stigning. Økter får én runde per del,
+  `Dokumenter\MillRunner\Aktiviteter`, med tid, distanse, fart og stigning. Økter får én runde per del,
   ruter får én runde per kilometer og posisjonene fra ruta. Etterpå kommer en dialog med valgene under.
 - **Send til Strava** laster økta rett opp til Strava-kontoen din. Økter blir løp på mølle, ruter blir
   virtuelt løp med ruta på kartet. Når Strava har laget aktiviteten, åpner **Åpne på Strava** den i
   nettleseren. Hvem som ser aktiviteten, følger innstillingene dine på Strava.
 - Er du ikke koblet til Strava ennå, står det **Koble til** der i stedet (se «Koble til Strava» over).
   Koblet du til før versjon 2.5, står det **Gi tilgang**: da godkjenner du én gang i nettleseren at
-  T95 også får laste opp.
+  MillRunner også får laste opp.
 - Ble ikke økta sendt, for eksempel uten nett, ligger fila fortsatt i mappa (**Vis fila**) og kan
   lastes opp på strava.com.
 - Garmin Connect tar ikke imot økter direkte fra andre programmer, så fila må importeres: trykk
@@ -249,7 +251,7 @@ nedtelling før start, møllas egen nedtelling, om vinduet skal minimeres under 
 som km/t eller min/km, og om økta skal lagres som FIT-fil. **Forhåndsvis overlay** kjører en
 kort prøveøkt på et halvt minutt, så du ser hvordan det blir.
 
-Innstillingene lagres i `%APPDATA%\T95\settings.json`.
+Innstillingene lagres i `%APPDATA%\MillRunner\settings.json`.
 
 ## Oppdatering
 
@@ -266,15 +268,33 @@ røres ikke, og egne eller endrede eksempeløkter i programmappa blir stående.
 - Ligger programmet et sted du ikke kan skrive til (f.eks. under Program Files), sier programmet
   fra om den nye versjonen og åpner nedlastingssiden i stedet.
 - Går byttet galt, blir programmet som før, og den versjonen prøves ikke på nytt av seg selv.
-- Kjøres programmet fra kildekoden (`python -m t95`), sjekkes det ikke.
+- Kjøres programmet fra kildekoden (`python -m millrunner`), sjekkes det ikke.
 
-**Lage en ny utgivelse:** øk `__version__` i `t95/__init__.py`, kjør `.\build.ps1`, og lag en
-utgivelse på GitHub med merket `v<versjon>` og de to filene `dist\T95-enkeltfil.exe` og
-`dist\T95.zip` (navnene må være akkurat disse):
+**Lage en ny utgivelse:** øk `__version__` i `millrunner/__init__.py`, kjør `.\build.ps1`, og lag en
+utgivelse på GitHub med merket `v<versjon>` og filene `dist\MillRunner-enkeltfil.exe` og
+`dist\MillRunner.zip` (navnene må være akkurat disse):
 
 ```powershell
-gh release create v2.12.0 dist\T95-enkeltfil.exe dist\T95.zip --title "T95 Intervall 2.12.0" --notes "…"
+gh release create v2.14.0 dist\MillRunner-enkeltfil.exe dist\MillRunner.zip dist\T95-enkeltfil.exe dist\T95.zip --title "MillRunner 2.14.0" --notes "…"
 ```
+
+`dist\T95-enkeltfil.exe` og `dist\T95.zip` er de samme filene under navnet programmet hadde før.
+Utgavene 2.12 og 2.13 leter etter akkurat de navnene, så de må ligge ved utgivelsen så lenge det
+finnes PC-er som ikke har kommet seg over på 2.14 eller nyere. Etter det kan de sløyfes.
+
+### Navnebyttet fra T95 Intervall (2.14)
+
+- En PC med 2.12 eller 2.13 oppdaterer seg selv som vanlig og er MillRunner etterpå. Selve
+  programfila beholder navnet den hadde (`T95.exe` eller `T95-enkeltfil.exe`), så snarveier virker
+  som før. Du kan gi den nytt navn selv, eller laste ned på nytt.
+- Første gang MillRunner starter, flyttes det programmet har lagret til de nye mappene:
+  `%APPDATA%\T95` til `%APPDATA%\MillRunner` (innstillinger, løpere, løp, ruter og nøkler),
+  `%LOCALAPPDATA%\T95` til `%LOCALAPPDATA%\MillRunner` (kartbiter) og `Dokumenter\T95\Aktiviteter`
+  til `Dokumenter\MillRunner\Aktiviteter`. Annet du selv har lagt i `Dokumenter\T95`, blir liggende.
+- Ingenting flyttes oppå noe som finnes fra før. Er ei mappe i bruk akkurat da, brukes den der
+  den ligger, og programmet prøver igjen neste gang det starter.
+- Starter du en gammel utgave (2.13 eller eldre) etter flyttingen, finner den ikke løperne og
+  løpene, og begynner på nytt i `%APPDATA%\T95`. Bruk den nye utgaven.
 
 ## Utvikling
 
@@ -283,51 +303,53 @@ Grensesnittet er skrevet i PySide6 (Qt 6) og tegner egne kontroller i mørk Wind
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
-.venv\Scripts\python -m t95                 # start programmet
+.venv\Scripts\python -m millrunner          # start programmet
 .venv\Scripts\python -m unittest discover tests
-.\build.ps1                                  # bygger dist\T95\T95.exe, dist\T95.zip og dist\T95-enkeltfil.exe
+.\build.ps1                                  # bygger dist\MillRunner\MillRunner.exe, pakka og enkeltfila
 ```
 
 | Fil | Innhold |
 |---|---|
-| `t95/workout.py` | Økt-modell: steg, gjentakelser, lagring |
-| `t95/editing.py` | Redigering av økta (legg til, flytt, gjenta …), uavhengig av grensesnittet |
-| `t95/route.py` | Rute-modell: GPX, høydeprofil og planen med stigninger som mølla får |
-| `t95/routing.py` | Vei og sti mellom to punkter: adresser til rutetjenestene og tolking av svarene |
-| `t95/strava.py` | Strava: konto, kryptert lagring av nøkler, ruteliste, opplasting av økter |
-| `t95/ghost.py` | Tidligere løp av samme rute (ghost): lagring, gjenkjenning av ruta, avstand til ghosten |
-| `t95/live.py` | Tallene fullskjermvisningen viser: fart, stigning, høyde, kilometertider |
-| `t95/awake.py` | Holder PC-en våken mens en økt går |
-| `t95/street.py` | Gatebilder: adressene til Google, tolking av svarene, telling mot månedsgrensen |
-| `t95/profiles.py` | Løperne og loggen over det de har løpt: rekorder og summer |
-| `t95/game.py` | Leken: stjerner, medaljer, merker, rekker, familietavla og den felles reisen |
-| `t95/places.py` | Forslag til løpemål: stedsøk, veien mellom to steder og stedsnavn underveis |
-| `t95/runlog.py` | Løpsloggen: alle løpene til en løper samlet, og sletting fra logg og ghost-lager |
-| `t95/update.py` | Ny versjon: sjekk mot GitHub, nedlasting med kontroll, og byttet av programfilene |
-| `t95/engine.py` | Kjører økta eller ruta og deler status med GUI og overlay |
-| `t95/units.py` | Fart som km/t eller min/km: visning og innskriving |
-| `t95/activity.py` | Den fullførte økta som FIT-fil (for Strava og Garmin Connect) |
-| `t95/hotkey.py` | Hurtigtast som virker når et annet program ligger fremst |
-| `t95/ftms.py` | Bluetooth FTMS: søk, test, styring av fart og stigning |
-| `t95/overlay.py` | Overlay-vinduet (alltid øverst, klikk går gjennom) |
-| `t95/app.py` | Hovedvinduet: siden Økt, feltet nederst, filer og kjøring |
-| `t95/ui/theme.py` | Farger, skrift, ikoner og stilark |
-| `t95/ui/widgets.py` | Egne kontroller: knapper, brytere, tallfelt, navigasjon, varsler |
-| `t95/ui/chart.py` | Profilen (fart og stigning over tid) |
-| `t95/ui/steplist.py` | Lista over steg og gjentakelser |
-| `t95/ui/pages.py` | Sidene Mølle og Innstillinger |
-| `t95/ui/routepage.py` | Siden Rute: åpne og lagre GPX, tegne i kartet langs vei og sti, hente høyder |
-| `t95/ui/mapview.py` | Kartet (kartbiter fra Kartverket eller OpenStreetMap) |
-| `t95/ui/runview.py` | Fullskjermvisningen av ruta mens den løpes |
-| `t95/ui/streetview.py` | Henter gatebilder langs ruta underveis |
-| `t95/ui/profiledialog.py` | «Hvem skal løpe?», figuren i menyen og dialogen for å endre en løper |
-| `t95/ui/familypage.py` | Siden Familie: ukas tavle, felles reise og merker |
-| `t95/ui/logdialog.py` | Dialogen «Løpslogg»: velg og slett løp |
-| `t95/ui/journeydialog.py` | Dialogen «Nytt løpemål»: forslag til etapper, og retting for hånd |
-| `t95/ui/fun.py` | Tegning av stjerner, medaljer, flammen og konfetti |
-| `t95/ui/elevation.py` | Høydeprofilen med stigningen mølla får |
-| `t95/ui/stravadialog.py` | Dialogen «Hent fra Strava» og samtalen med Strava |
-| `t95/ui/summary.py` | Dialogen etter økta: send til Strava, importer i Garmin Connect |
-| `t95/ui/dialogs.py` | Spørsmål som legger seg over vinduet |
-| `tools/make_icon.py` | Lager programikonet `assets/t95.ico` |
-| `tools/t95_test.py` | Diagnoseverktøy for kommandolinja (scan, inspect, control) |
+| `millrunner/workout.py` | Økt-modell: steg, gjentakelser, lagring |
+| `millrunner/editing.py` | Redigering av økta (legg til, flytt, gjenta …), uavhengig av grensesnittet |
+| `millrunner/route.py` | Rute-modell: GPX, høydeprofil og planen med stigninger som mølla får |
+| `millrunner/routing.py` | Vei og sti mellom to punkter: adresser til rutetjenestene og tolking av svarene |
+| `millrunner/strava.py` | Strava: konto, kryptert lagring av nøkler, ruteliste, opplasting av økter |
+| `millrunner/ghost.py` | Tidligere løp av samme rute (ghost): lagring, gjenkjenning av ruta, avstand til ghosten |
+| `millrunner/live.py` | Tallene fullskjermvisningen viser: fart, stigning, høyde, kilometertider |
+| `millrunner/awake.py` | Holder PC-en våken mens en økt går |
+| `millrunner/street.py` | Gatebilder: adressene til Google, tolking av svarene, telling mot månedsgrensen |
+| `millrunner/profiles.py` | Løperne og loggen over det de har løpt: rekorder og summer |
+| `millrunner/game.py` | Leken: stjerner, medaljer, merker, rekker, familietavla og den felles reisen |
+| `millrunner/places.py` | Forslag til løpemål: stedsøk, veien mellom to steder og stedsnavn underveis |
+| `millrunner/rename.py` | Navnebyttet fra T95 Intervall: flytter mappene og retter stiene i innstillingene |
+| `millrunner/runlog.py` | Løpsloggen: alle løpene til en løper samlet, og sletting fra logg og ghost-lager |
+| `millrunner/update.py` | Ny versjon: sjekk mot GitHub, nedlasting med kontroll, og byttet av programfilene |
+| `millrunner/engine.py` | Kjører økta eller ruta og deler status med GUI og overlay |
+| `millrunner/units.py` | Fart som km/t eller min/km: visning og innskriving |
+| `millrunner/activity.py` | Den fullførte økta som FIT-fil (for Strava og Garmin Connect) |
+| `millrunner/hotkey.py` | Hurtigtast som virker når et annet program ligger fremst |
+| `millrunner/ftms.py` | Bluetooth FTMS: søk, test, styring av fart og stigning |
+| `millrunner/overlay.py` | Overlay-vinduet (alltid øverst, klikk går gjennom) |
+| `millrunner/app.py` | Hovedvinduet: siden Økt, feltet nederst, filer og kjøring |
+| `millrunner/ui/theme.py` | Farger, skrift, ikoner og stilark |
+| `millrunner/ui/widgets.py` | Egne kontroller: knapper, brytere, tallfelt, navigasjon, varsler |
+| `millrunner/ui/chart.py` | Profilen (fart og stigning over tid) |
+| `millrunner/ui/steplist.py` | Lista over steg og gjentakelser |
+| `millrunner/ui/pages.py` | Sidene Mølle og Innstillinger |
+| `millrunner/ui/routepage.py` | Siden Rute: åpne og lagre GPX, tegne i kartet langs vei og sti, hente høyder |
+| `millrunner/ui/mapview.py` | Kartet (kartbiter fra Kartverket eller OpenStreetMap) |
+| `millrunner/ui/runview.py` | Fullskjermvisningen av ruta mens den løpes |
+| `millrunner/ui/streetview.py` | Henter gatebilder langs ruta underveis |
+| `millrunner/ui/profiledialog.py` | «Hvem skal løpe?», figuren i menyen og dialogen for å endre en løper |
+| `millrunner/ui/familypage.py` | Siden Familie: ukas tavle, felles reise og merker |
+| `millrunner/ui/logdialog.py` | Dialogen «Løpslogg»: velg og slett løp |
+| `millrunner/ui/journeydialog.py` | Dialogen «Nytt løpemål»: forslag til etapper, og retting for hånd |
+| `millrunner/ui/fun.py` | Tegning av stjerner, medaljer, flammen og konfetti |
+| `millrunner/ui/elevation.py` | Høydeprofilen med stigningen mølla får |
+| `millrunner/ui/stravadialog.py` | Dialogen «Hent fra Strava» og samtalen med Strava |
+| `millrunner/ui/summary.py` | Dialogen etter økta: send til Strava, importer i Garmin Connect |
+| `millrunner/ui/dialogs.py` | Spørsmål som legger seg over vinduet |
+| `tools/make_icon.py` | Lager programikonet `assets/millrunner.ico` |
+| `tools/mill_test.py` | Diagnoseverktøy for kommandolinja (scan, inspect, control) |
+| `tools/old_names.py` | Lager utgivelsesfilene med det gamle navnet (for utgavene 2.12 og 2.13) |

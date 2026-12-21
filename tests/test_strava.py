@@ -17,13 +17,13 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from t95 import activity
-from t95 import app as appmod
-from t95 import strava as S
-from t95.ui import theme
-from t95.ui import theme as T
-from t95.ui.stravadialog import StravaClient, StravaDialog
-from t95.ui.summary import GARMIN_IMPORT, SummaryDialog
+from millrunner import activity
+from millrunner import app as appmod
+from millrunner import strava as S
+from millrunner.ui import theme
+from millrunner.ui import theme as T
+from millrunner.ui.stravadialog import StravaClient, StravaDialog
+from millrunner.ui.summary import GARMIN_IMPORT, SummaryDialog
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)
@@ -256,15 +256,15 @@ class PureTests(unittest.TestCase):
     def test_upload_form(self):
         start = time.mktime((2026, 12, 18, 18, 30, 5, 0, 0, -1))
         mill = S.upload_fields("  Pyramide\n4x4 ", start, False)
-        self.assertEqual(mill, {"data_type": "fit", "name": "Pyramide 4x4", "external_id": "t95-20261218-183005",
+        self.assertEqual(mill, {"data_type": "fit", "name": "Pyramide 4x4", "external_id": "millrunner-20261218-183005",
                                 "sport_type": "Run", "trainer": "1"})
         route = S.upload_fields("", start, True)
-        self.assertEqual((route["sport_type"], route["name"]), ("VirtualRun", "T95-økt"))
-        data = bytes(range(256)) + b"\r\n--t95\r\n" + b"\x00\n\r"      # alt som kan forvirre et skjema
-        ctype, body = S.multipart({"name": "Økt «æøå»", "data_type": "fit"}, "t95-1.fit", data)
-        self.assertTrue(ctype.startswith("multipart/form-data; boundary=t95"))
+        self.assertEqual((route["sport_type"], route["name"]), ("VirtualRun", "MillRunner-økt"))
+        data = bytes(range(256)) + b"\r\n--millrunner\r\n" + b"\x00\n\r"      # alt som kan forvirre et skjema
+        ctype, body = S.multipart({"name": "Økt «æøå»", "data_type": "fit"}, "millrunner-1.fit", data)
+        self.assertTrue(ctype.startswith("multipart/form-data; boundary=millrunner"))
         self.assertEqual(read_multipart(ctype, body),
-                         {"name": "Økt «æøå»", "data_type": "fit", "file": data, "filename": "t95-1.fit"})
+                         {"name": "Økt «æøå»", "data_type": "fit", "file": data, "filename": "millrunner-1.fit"})
         self.assertNotEqual(S.multipart({}, "a.fit", b"x")[0], ctype)          # nytt skille hver gang
 
     def test_parse_upload(self):
@@ -389,7 +389,7 @@ class ClientTests(ClientBase):
         self.assertFalse(self.client.account.connected)
         self.browser["deny"] = True
         ok, text = self.connect()
-        self.assertEqual((ok, text), (False, "Du ga ikke T95 tilgang i Strava."))
+        self.assertEqual((ok, text), (False, "Du ga ikke MillRunner tilgang i Strava."))
 
     def test_revoked_access_forgets_tokens(self):
         self.connect()
@@ -736,7 +736,7 @@ class SummaryTests(ClientBase):
         self.browser["deny"] = True
         dlg.strava.btn.click()
         self.assertTrue(wait(lambda: dlg.state == "failed"))
-        self.assertEqual(dlg.strava.text.text(), "Du ga ikke T95 tilgang i Strava.")
+        self.assertEqual(dlg.strava.text.text(), "Du ga ikke MillRunner tilgang i Strava.")
         made = []
 
         def fake_exec(setup):

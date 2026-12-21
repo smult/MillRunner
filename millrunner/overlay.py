@@ -383,7 +383,7 @@ class Overlay(QWidget):
         self.last_top = 0.0
         self.hidden = False     # fullskjermvisningen er framme, så overlayet trengs ikke
 
-        self.setWindowTitle("T95 økt")
+        self.setWindowTitle("MillRunner økt")
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_QuitOnClose, False)

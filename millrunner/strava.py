@@ -165,7 +165,7 @@ def token_form(acc: Account, code: str | None = None) -> dict:
 def callback_response(ok: bool, text: str, status: str = "200 OK") -> bytes:
     """Hele HTTP-svaret nettleseren får når den kommer tilbake fra Strava."""
     color = "#5ee08a" if ok else "#ff5c6c"
-    body = ('<!doctype html><html lang="nb"><meta charset="utf-8"><title>T95 Intervall</title>'
+    body = ('<!doctype html><html lang="nb"><meta charset="utf-8"><title>MillRunner</title>'
             '<body style="background:#0d0f14;color:#f3f5f9;font-family:Segoe UI,sans-serif;text-align:center;'
             f'padding-top:18vh"><div style="font-size:54px;color:{color}">{"✓" if ok else "!"}</div>'
             f'<h2 style="font-weight:600">{escape(text)}</h2>'
@@ -281,18 +281,18 @@ def activity_url(activity_id: str) -> str:
 
 def external_id(start: float) -> str:
     """Et navn på opplastingen som er likt hver gang samme økt sendes."""
-    return time.strftime("t95-%Y%m%d-%H%M%S", time.localtime(start))
+    return time.strftime("millrunner-%Y%m%d-%H%M%S", time.localtime(start))
 
 
 def upload_fields(name: str, start: float, virtual: bool) -> dict:
     """Feltene som følger FIT-fila. Ruter sendes som virtuelt løp, siden posisjonene ikke er løpt ute."""
-    return {"data_type": "fit", "name": " ".join(name.split()) or "T95-økt", "external_id": external_id(start),
+    return {"data_type": "fit", "name": " ".join(name.split()) or "MillRunner-økt", "external_id": external_id(start),
             "sport_type": "VirtualRun" if virtual else "Run", "trainer": "1"}
 
 
 def multipart(fields: dict, file_name: str, data: bytes) -> tuple[str, bytes]:
     """Skjema med ei fil (multipart/form-data). Returnerer innholdstypen og innholdet."""
-    mark = "t95" + secrets.token_hex(16)
+    mark = "millrunner" + secrets.token_hex(16)
     out = bytearray()
     for key, value in fields.items():
         out += f'--{mark}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n'.encode("ascii")
@@ -327,7 +327,7 @@ def error_text(status: int, body: bytes = b"", what: str = "hente fra Strava") -
     if status == 401:
         return LOGIN_AGAIN
     if status == 403:
-        return "Strava ga ikke tilgang. T95 mangler kanskje en tillatelse. Koble til på nytt."
+        return "Strava ga ikke tilgang. MillRunner mangler kanskje en tillatelse. Koble til på nytt."
     if status == 404:
         return "Strava fant ikke ruta. Den kan være slettet."
     if status == 429:

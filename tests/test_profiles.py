@@ -10,16 +10,16 @@ from unittest import mock
 
 from PySide6.QtCore import Qt
 
-from t95 import app as appmod
-from t95 import ghost as G
-from t95 import profiles as P
-from t95 import route as R
-from t95.hotkey import GlobalHotkey
-from t95.ui import runview
-from t95.ui.mapview import Tiles
-from t95.ui.profiledialog import EditProfile, ProfileDialog
-from t95.ui.summary import SummaryDialog
-from t95.workout import Segment, Step, Workout
+from millrunner import app as appmod
+from millrunner import ghost as G
+from millrunner import profiles as P
+from millrunner import route as R
+from millrunner.hotkey import GlobalHotkey
+from millrunner.ui import runview
+from millrunner.ui.mapview import Tiles
+from millrunner.ui.profiledialog import EditProfile, ProfileDialog
+from millrunner.ui.summary import SummaryDialog
+from millrunner.workout import Segment, Step, Workout
 from tests.test_ghost import even, qapp, straight
 
 
@@ -437,11 +437,11 @@ class RunnerTests(AppCase):
         self.assertEqual(emma.name, "Emma S")
         dlg._fill()
         self.assertEqual(len(dlg.tiles), 4)
-        with mock.patch("t95.ui.profiledialog.dialogs.ask", return_value="cancel"):
+        with mock.patch("millrunner.ui.profiledialog.dialogs.ask", return_value="cancel"):
             gone = EditProfile(dlg, a, emma)
             gone._delete()
             self.assertEqual(len(a.profiles), 3)
-        with mock.patch("t95.ui.profiledialog.dialogs.ask", return_value="ok"):
+        with mock.patch("millrunner.ui.profiledialog.dialogs.ask", return_value="ok"):
             gone._delete()
         self.assertTrue(gone.deleted)
         self.assertEqual([p.name for p in a.profiles], [far.name, "Jonas"])

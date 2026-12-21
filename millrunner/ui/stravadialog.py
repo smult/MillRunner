@@ -184,18 +184,18 @@ class StravaClient(QObject):
         got = S.parse_callback(parts[1]) if len(parts) >= 2 and parts[0] == "GET" else None
         code = None
         if got is None or got.get("state") != self._state:     # favicon, eller noe som ikke kommer fra vår forespørsel
-            answer = S.callback_response(False, "Denne adressen brukes bare av T95 Intervall.", "404 Not Found")
+            answer = S.callback_response(False, "Denne adressen brukes bare av MillRunner.", "404 Not Found")
         elif got.get("error") or not got.get("code"):
-            answer = S.callback_response(False, "T95 fikk ikke tilgang til Strava.")
+            answer = S.callback_response(False, "MillRunner fikk ikke tilgang til Strava.")
             code = ""
         else:
-            answer = S.callback_response(True, "Strava er koblet til. Gå tilbake til T95 Intervall.")
+            answer = S.callback_response(True, "Strava er koblet til. Gå tilbake til MillRunner.")
             code = got["code"]
         sock.write(answer)
         sock.flush()
         sock.disconnectFromHost()
         if code == "":
-            self._connect_done(False, "Du ga ikke T95 tilgang i Strava.")
+            self._connect_done(False, "Du ga ikke MillRunner tilgang i Strava.")
         elif code:
             self._scope = got.get("scope", "")
             self._timeout.stop()
@@ -293,7 +293,7 @@ class StravaClient(QObject):
             if status == 403:       # tilkoblingen virker, men har ikke lov til å laste opp
                 self.account.drop_scope(S.WRITE)
                 self._save()
-                done(None, "Strava ga ikke T95 lov til å laste opp økter.")
+                done(None, "Strava ga ikke MillRunner lov til å laste opp økter.")
                 return
             if status not in (200, 201):
                 done(None, self._failed(status, body, "sende økta til Strava"))
@@ -420,7 +420,7 @@ class StravaDialog(SmokeDialog):
         v = QVBoxLayout(w)
         v.setContentsMargins(26, 6, 26, 22)
         v.setSpacing(10)
-        intro = label("Første gang må Strava gi T95 lov til å lese rutene dine og laste opp øktene dine. Det gjøres "
+        intro = label("Første gang må Strava gi MillRunner lov til å lese rutene dine og laste opp øktene dine. Det gjøres "
                       "med en egen «API-app» på Strava-kontoen din. Den er gratis, og du trenger bare å gjøre "
                       "dette én gang.", "body2", wrap=True)
         v.addWidget(intro)
@@ -468,7 +468,7 @@ class StravaDialog(SmokeDialog):
         v.addStretch(1)
         self.lbl_setup = label("", "error", wrap=True)
         v.addWidget(self.lbl_setup)
-        note = label("Nøklene lagres kryptert for Windows-brukeren din på denne PC-en. T95 leser ruter, og laster "
+        note = label("Nøklene lagres kryptert for Windows-brukeren din på denne PC-en. MillRunner leser ruter, og laster "
                      "bare opp en økt når du trykker «Send til Strava» etter økta.", "caption", wrap=True)
         v.addWidget(note)
         foot = QHBoxLayout()
@@ -650,7 +650,7 @@ class StravaDialog(SmokeDialog):
         if not self.all:
             text = "Fant ingen ruter på Strava-kontoen. Lag ei i ruteplanleggeren på strava.com."
             if not self.client.account.sees_private:
-                text = "Fant ingen åpne ruter. Private ruter vises bare hvis du ga T95 lov til å se dem da du koblet til."
+                text = "Fant ingen åpne ruter. Private ruter vises bare hvis du ga MillRunner lov til å se dem da du koblet til."
         elif not self.shown:
             text = "Ingen ruter passer til søket."
         else:

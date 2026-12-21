@@ -192,7 +192,7 @@ class SummaryDialog(SmokeDialog):
             kind = "virtuelt løp med ruta på kartet" if self.act.virtual else "løp på mølle"
             self._show("ready", f"{who}Økta sendes som {kind}.")
         elif acc.connected:
-            self._show("grant", "T95 har bare lov til å lese ruter på Strava. Gi lov til å laste opp også. "
+            self._show("grant", "MillRunner har bare lov til å lese ruter på Strava. Gi lov til å laste opp også. "
                                 "Det godkjennes i nettleseren.")
         else:
             self._show("setup", "Koble til Strava-kontoen din, så kan økta sendes rett dit.")
@@ -239,7 +239,7 @@ class SummaryDialog(SmokeDialog):
     def _after_connect(self) -> None:
         acc = self.client.account
         if acc.connected and not acc.can_upload:
-            self._show("grant", "Strava ga ikke T95 lov til å laste opp. Trykk «Gi tilgang» og la haken for "
+            self._show("grant", "Strava ga ikke MillRunner lov til å laste opp. Trykk «Gi tilgang» og la haken for "
                                 "opplasting stå på.", T.RED)
         else:
             self._refresh()

@@ -3,9 +3,9 @@ import os
 import tempfile
 import unittest
 
-from t95.engine import State, run_workout
-from t95.ftms import SimulatedTreadmill, decode_treadmill_data
-from t95.workout import Repeat, Step, Workout, load_txt, parse_minutes
+from millrunner.engine import State, run_workout
+from millrunner.ftms import SimulatedTreadmill, decode_treadmill_data
+from millrunner.workout import Repeat, Step, Workout, load_txt, parse_minutes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,7 +32,7 @@ class WorkoutTests(unittest.TestCase):
     def test_json_roundtrip(self):
         w = Workout("Test", [Repeat(2, [Step("A", "m", 400, 13, 2.5)]), Step("B", "min", 1.5, 6)])
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "a.t95.json")
+            p = os.path.join(d, "a.millrunner.json")
             w.save(p)
             self.assertEqual(Workout.load(p), w)
 

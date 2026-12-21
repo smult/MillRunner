@@ -14,15 +14,15 @@ from urllib.parse import parse_qs, urlparse
 from PySide6.QtCore import QBuffer, QEvent, QIODevice, Qt
 from PySide6.QtGui import QColor, QImage, QKeyEvent, QPainter
 
-from t95 import app as appmod
-from t95 import live as L
-from t95 import route as R
-from t95 import street as S
-from t95.hotkey import GlobalHotkey
-from t95.ui import runview, streetview
-from t95.ui.mapview import Tiles
-from t95.ui.runview import RunView
-from t95.ui.streetview import NO_KEY, SPENT, TOO_FAST, StreetFeed
+from millrunner import app as appmod
+from millrunner import live as L
+from millrunner import route as R
+from millrunner import street as S
+from millrunner.hotkey import GlobalHotkey
+from millrunner.ui import runview, streetview
+from millrunner.ui.mapview import Tiles
+from millrunner.ui.runview import RunView
+from millrunner.ui.streetview import NO_KEY, SPENT, TOO_FAST, StreetFeed
 from tests.test_ghost import CourseCase, qapp, straight
 
 LAT_M = 1 / 111_195

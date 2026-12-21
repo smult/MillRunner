@@ -154,7 +154,7 @@ class RunView(QWidget):
         self._street_prev: QPixmap | None = None    # bildet før: tones ut når et nytt kommer
         self._street_at = 0.0
 
-        self.setWindowTitle("T95 rute")
+        self.setWindowTitle("MillRunner rute")
         self.setAttribute(Qt.WA_QuitOnClose, False)
         self.setAttribute(Qt.WA_OpaquePaintEvent)
         self.setMouseTracking(True)

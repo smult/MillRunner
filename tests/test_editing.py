@@ -1,10 +1,10 @@
 """Tester redigering av økta uten grensesnitt, og hva overlayet velger å vise."""
 import unittest
 
-from t95 import editing
-from t95.engine import State
-from t95.overlay import DOWN, GREEN, INC, UP, build
-from t95.workout import Repeat, Segment, Step, Workout
+from millrunner import editing
+from millrunner.engine import State
+from millrunner.overlay import DOWN, GREEN, INC, UP, build
+from millrunner.workout import Repeat, Segment, Step, Workout
 
 
 def workout() -> Workout:

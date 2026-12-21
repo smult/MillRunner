@@ -15,13 +15,13 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from PySide6.QtWidgets import QApplication
 
-from t95 import app as appmod
-from t95 import route as R
-from t95 import routing as RT
-from t95.hotkey import GlobalHotkey
-from t95.route import Route, haversine
-from t95.ui import theme
-from t95.ui.routepage import RouteFinder
+from millrunner import app as appmod
+from millrunner import route as R
+from millrunner import routing as RT
+from millrunner.hotkey import GlobalHotkey
+from millrunner.route import Route, haversine
+from millrunner.ui import theme
+from millrunner.ui.routepage import RouteFinder
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)

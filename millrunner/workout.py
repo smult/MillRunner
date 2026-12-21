@@ -1,7 +1,7 @@
 """
 Økt-modell: steg med lengde i minutter eller meter, og blokker som gjentas.
 
-Lagres som JSON (.t95.json):
+Lagres som JSON (.millrunner.json):
 {
   "name": "3 x 8 min",
   "items": [

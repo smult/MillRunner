@@ -4,10 +4,10 @@ import os
 import unittest
 from unittest import mock
 
-from t95 import app as appmod
-from t95 import route as R
-from t95.route import Route
-from t95.workout import Step, Workout
+from millrunner import app as appmod
+from millrunner import route as R
+from millrunner.route import Route
+from millrunner.workout import Step, Workout
 from tests.test_ghost import straight
 from tests.test_profiles import AppCase
 
@@ -165,7 +165,7 @@ class OwnRouteTests(AppCase):
 
 class OwnWorkoutTests(AppCase):
     def okt(self, name: str, speed: float = 9.0) -> str:
-        path = os.path.join(self.tmp.name, f"{name}.t95.json")
+        path = os.path.join(self.tmp.name, f"{name}.millrunner.json")
         Workout(name, [Step("Løp", "min", 5, speed), Step("Rolig", "min", 2, 6.0)]).save(path)
         return path
 
@@ -186,18 +186,18 @@ class OwnWorkoutTests(AppCase):
         emma = a.add_profile("Emma")
         a.nav.set_current(appmod.PAGE_FAMILY)
         a.set_profile(emma.id)
-        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.t95.json", False))  # ingen egen ennå
+        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.millrunner.json", False))  # ingen egen ennå
         self.assertEqual(a.nav.current(), appmod.PAGE_FAMILY)
         a.open_file(kort)
         self.assertEqual(a.nav.current(), appmod.PAGE_EDIT)
         a.nav.set_current(appmod.PAGE_ROUTE)
         a.set_profile(far.id)
-        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.t95.json", False))
+        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.millrunner.json", False))
         self.assertEqual(a.nav.current(), appmod.PAGE_ROUTE)            # byttet flytter ikke på siden som vises
         self.assertEqual(a.ed_name.text(), "Langintervall")
         a.set_profile(emma.id)
-        self.assertEqual(self.shown(), ("Kortintervall", "Kortintervall.t95.json", False))
-        self.assertEqual(self.saved(), {far.name: "Langintervall.t95.json", "Emma": "Kortintervall.t95.json"})
+        self.assertEqual(self.shown(), ("Kortintervall", "Kortintervall.millrunner.json", False))
+        self.assertEqual(self.saved(), {far.name: "Langintervall.millrunner.json", "Emma": "Kortintervall.millrunner.json"})
 
         self.close_app(a)                                               # neste gang programmet starter
         self.app = a = self.new_app()
@@ -218,15 +218,15 @@ class OwnWorkoutTests(AppCase):
         with mock.patch.object(appmod.dialogs, "ask", return_value="cancel") as ask:
             self.assertFalse(a.set_profile(far.id))                     # Avbryt: ingenting skjer
         ask.assert_called_once()
-        self.assertEqual((a.profile.name, self.shown()), ("Emma", ("Kortintervall, endret", "Kortintervall.t95.json", True)))
+        self.assertEqual((a.profile.name, self.shown()), ("Emma", ("Kortintervall, endret", "Kortintervall.millrunner.json", True)))
         jonas = a.add_profile("Jonas")
         with mock.patch.object(appmod.dialogs, "ask") as ask:           # Jonas har ingen egen: økta blir stående
             self.assertTrue(a.set_profile(jonas.id))
         ask.assert_not_called()
-        self.assertEqual(self.shown(), ("Kortintervall, endret", "Kortintervall.t95.json", True))
+        self.assertEqual(self.shown(), ("Kortintervall, endret", "Kortintervall.millrunner.json", True))
         with mock.patch.object(appmod.dialogs, "ask", return_value="discard"):
             self.assertTrue(a.set_profile(far.id))                      # Ikke lagre: fars økt kommer opp
-        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.t95.json", False))
+        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.millrunner.json", False))
         self.assertEqual(Workout.load(kort).name, "Kortintervall")
 
     def test_a_lost_file_leaves_the_workout_that_is_shown(self):
@@ -240,7 +240,7 @@ class OwnWorkoutTests(AppCase):
         a.set_profile(far.id)
         os.remove(kort)
         a.set_profile(emma.id)
-        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.t95.json", False))
+        self.assertEqual(self.shown(), ("Langintervall", "Langintervall.millrunner.json", False))
         with open(lang, "w", encoding="utf-8") as f:
             f.write("ikke ei økt")
         a.new_file()

@@ -7,9 +7,9 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication
 
-from t95 import app as appmod
-from t95.ui import theme
-from t95.workout import Repeat, Step, Workout
+from millrunner import app as appmod
+from millrunner.ui import theme
+from millrunner.workout import Repeat, Step, Workout
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)
@@ -161,7 +161,7 @@ class AppOpsTests(unittest.TestCase):
         self.assertEqual(self.app.chart.selected, [False, False, True, False, True])
 
     def test_save_and_open(self):
-        p = os.path.join(self.tmp.name, "x.t95.json")
+        p = os.path.join(self.tmp.name, "x.millrunner.json")
         self.app.path = p
         self.assertTrue(self.app.save())
         self.assertFalse(self.app.dirty)

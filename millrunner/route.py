@@ -330,7 +330,7 @@ def load_gpx(path: str) -> Route:
 def save_gpx(route: Route, path: str, waypoints: bool = False) -> None:
     """waypoints=True tar med punktene ruta ble tegnet fra, så den kan tegnes videre senere."""
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<gpx version="1.1" creator="T95 Intervall" xmlns="http://www.topografix.com/GPX/1/1">']
+             '<gpx version="1.1" creator="MillRunner" xmlns="http://www.topografix.com/GPX/1/1">']
     if waypoints:
         lines += [f'  <wpt lat="{lat:.6f}" lon="{lon:.6f}"/>' for lat, lon in route.waypoints]
     lines.append(f"  <trk><name>{escape(route.name)}</name><trkseg>")

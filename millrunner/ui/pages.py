@@ -503,7 +503,7 @@ class SettingsPage(QWidget):
         row.addWidget(_Logo())
         names = QVBoxLayout()
         names.setSpacing(0)
-        names.addWidget(label("T95 Intervall", "subtitle"))
+        names.addWidget(label("MillRunner", "subtitle"))
         names.addWidget(label(f"Versjon {__version__}", "caption"))
         row.addLayout(names, 1)
         about.box.addLayout(row)

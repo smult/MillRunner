@@ -14,14 +14,14 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication, QWidget
 
-from t95 import activity as A
-from t95 import app as appmod
-from t95 import route as R
-from t95.engine import State, run_workout
-from t95.ftms import SimulatedTreadmill
-from t95.hotkey import WM_HOTKEY, GlobalHotkey
-from t95.ui import theme
-from t95.workout import Repeat, Step, Workout
+from millrunner import activity as A
+from millrunner import app as appmod
+from millrunner import route as R
+from millrunner.engine import State, run_workout
+from millrunner.ftms import SimulatedTreadmill
+from millrunner.hotkey import WM_HOTKEY, GlobalHotkey
+from millrunner.ui import theme
+from millrunner.workout import Repeat, Step, Workout
 
 qapp = QApplication.instance() or QApplication([])
 theme.apply(qapp)

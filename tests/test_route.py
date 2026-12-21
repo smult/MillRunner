@@ -4,11 +4,11 @@ import os
 import tempfile
 import unittest
 
-from t95 import route as R
-from t95.engine import State, run_workout
-from t95.ftms import SimulatedTreadmill
-from t95.overlay import DOWN, UP, build
-from t95.route import Route, RouteRun, fit_incline, haversine, plan
+from millrunner import route as R
+from millrunner.engine import State, run_workout
+from millrunner.ftms import SimulatedTreadmill
+from millrunner.overlay import DOWN, UP, build
+from millrunner.route import Route, RouteRun, fit_incline, haversine, plan
 
 LAT_M = 1 / 111_195   # grader breddegrad per meter
 

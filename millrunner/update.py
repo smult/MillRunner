@@ -1,7 +1,7 @@
 """Ser etter ny versjon på GitHub, laster den ned og bytter ut programmet.
 
 Flyten: check() spør GitHub om siste utgivelse. Er den nyere enn programmet som kjører, lastes fila for denne
-typen program (enkeltfil eller mappe) ned til %LOCALAPPDATA%\\T95\\oppdatering og kontrolleres mot størrelsen og
+typen program (enkeltfil eller mappe) ned til %LOCALAPPDATA%\\MillRunner\\oppdatering og kontrolleres mot størrelsen og
 sjekksummen GitHub oppgir. Selve byttet gjøres av den NYE utgaven: den startes fra nedlastingsmappa med
 --finish-update, venter til den gamle har avsluttet, legger seg selv på plass og starter programmet igjen.
 Går noe galt, blir det gamle programmet stående urørt.
@@ -27,17 +27,21 @@ import zipfile
 from dataclasses import dataclass
 
 from . import __version__
+from . import rename as RN
 
 REPO = "smult/MillRunner"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOADS = f"https://github.com/{REPO}/releases/download/"     # bare filer herfra lastes ned
 PAGE = f"https://github.com/{REPO}/releases/latest"
 ONEFILE, FOLDER = "enkeltfil", "mappe"
-ASSETS = {ONEFILE: "T95-enkeltfil.exe", FOLDER: "T95.zip"}      # navnene på filene i en utgivelse
+ASSETS = {ONEFILE: "MillRunner-enkeltfil.exe", FOLDER: "MillRunner.zip"}    # navnene på filene i en utgivelse
+# 2.12 og 2.13 (da programmet het T95 Intervall) leter etter disse navnene. build.ps1 lager dem også, så de
+# utgavene finner fram til en utgivelse med det nye navnet. Selve byttet gjøres av den nye utgaven (finish).
+OLD_ASSETS = {ONEFILE: "T95-enkeltfil.exe", FOLDER: "T95.zip"}
 USER_AGENT = "desktop-app-updater"
 MAX_BYTES = 500 * 1024 * 1024
 MARK, FAILED = "klar.json", "feilet.txt"
-INNER, EXE = "_internal", "T95.exe"                             # slik mappeutgaven ser ut
+ROOT, INNER, EXE = "MillRunner", "_internal", "MillRunner.exe"  # slik mappeutgaven ser ut i pakka
 
 # tilstandene til Updater
 IDLE, CHECKING, DOWNLOADING, READY, CURRENT, MANUAL, ERROR, OFF = \
@@ -96,7 +100,7 @@ def install() -> Install | None:
 
 def writable(folder: str) -> bool:
     """Kan vi legge filer i mappa? (Ligger programmet under Program Files, kan vi ikke bytte det ut.)"""
-    probe = os.path.join(folder, f".t95-skriv-{os.getpid()}")
+    probe = os.path.join(folder, f".millrunner-skriv-{os.getpid()}")
     try:
         with open(probe, "w"):
             pass
@@ -217,15 +221,15 @@ def download(rel: Release, folder: str, progress=None, stop=None, downloads: str
 
 
 def unpack(archive: str, folder: str) -> str:
-    """Pakker ut mappeutgaven (T95/…) i mappa og returnerer exe-fila. Ingenting får havne utenfor mappa."""
-    root = os.path.join(folder, "T95")
+    """Pakker ut mappeutgaven (MillRunner/…) i mappa og returnerer exe-fila. Ingenting får havne utenfor mappa."""
+    root = os.path.join(folder, ROOT)
     shutil.rmtree(root, ignore_errors=True)
     try:
         with zipfile.ZipFile(archive) as z:
             for info in z.infolist():
                 name = info.filename.replace("\\", "/")
                 parts = name.split("/")
-                if parts[0] != "T95" or name.startswith("/") or ":" in name or ".." in parts:
+                if parts[0] != ROOT or name.startswith("/") or ":" in name or ".." in parts:
                     raise UpdateError("Pakka inneholder noe uventet.")
             if sum(i.file_size for i in z.infolist()) > 4 * MAX_BYTES:
                 raise UpdateError("Pakka er for stor.")
@@ -260,6 +264,17 @@ def ready(base: str, rel: Release, kind: str) -> str | None:
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return exe if ok else None
+
+
+def staging(exe: str, default: str) -> str:
+    """Nedlastingsmappa en utgave startet med --finish-update kjører fra: mappa der merket (klar.json) ligger.
+
+    Den som startet oss kan ha en annen nedlastingsmappe enn vår egen (programmet het noe annet før 2.14)."""
+    folder = os.path.dirname(os.path.abspath(exe))
+    for base in (folder, os.path.dirname(folder)):
+        if os.path.isfile(os.path.join(base, MARK)):
+            return base
+    return default
 
 
 def stage(rel: Release, kind: str, base: str, progress=None, stop=None, downloads: str = DOWNLOADS) -> str:
@@ -415,14 +430,28 @@ def finish(target: str, source: str, kind: str, old_pid: int = 0, wait: float = 
 
 
 def _add_missing(src: str, dst: str) -> None:
-    """Nye eksempeløkter følger med. De som ligger der fra før (kanskje endret) røres ikke."""
+    """Nye eksempeløkter følger med. De som ligger der fra før (kanskje endret) røres ikke.
+
+    Eksemplene het noe.t95.json før 2.14. Et gammelt eksempel som er helt likt det nye, fjernes."""
     try:
         os.makedirs(dst, exist_ok=True)
         for n in os.listdir(src):
             if os.path.isfile(os.path.join(src, n)) and not os.path.exists(os.path.join(dst, n)):
                 shutil.copy2(os.path.join(src, n), os.path.join(dst, n))
+            if n.endswith(RN.EXT):
+                old = os.path.join(dst, n[:-len(RN.EXT)] + RN.OLD_EXT)
+                if os.path.isfile(old) and _same(old, os.path.join(src, n)):
+                    _remove(old)
     except OSError:
         pass
+
+
+def _same(a: str, b: str) -> bool:
+    try:
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            return fa.read(1024 * 1024) == fb.read(1024 * 1024)
+    except OSError:
+        return False
 
 
 def finish_cli(target: str, old_pid: int, restart: bool, base: str, start=None, tell=None) -> int:
@@ -450,7 +479,7 @@ def finish_cli(target: str, old_pid: int, restart: bool, base: str, start=None, 
 
 def _message(body: str) -> None:
     if sys.platform == "win32":
-        ctypes.windll.user32.MessageBoxW(None, body, "T95 Intervall", 0x30)
+        ctypes.windll.user32.MessageBoxW(None, body, "MillRunner", 0x30)
 
 
 # ---------------------------------------------------------------- det programmet bruker
