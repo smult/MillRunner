@@ -8,9 +8,15 @@ Netflix eller YouTube i fullskjerm. Programmet het T95 Intervall til og med vers
 
 Start `dist\MillRunner\MillRunner.exe`, eller kjør `MillRunner.pyw` med Python.
 
-Skal programmet over på en annen PC, kopierer du `dist\MillRunner-enkeltfil.exe`. Den klarer seg alene.
+Skal programmet over på en annen PC, er det enkleste å kjøre `MillRunner-oppsett.exe` der. Da legger
+programmet seg i startmenyen og blant installerte programmer (se [Installasjon](#installasjon)).
+Vil du ikke installere noe, kopierer du `dist\MillRunner-enkeltfil.exe`. Den klarer seg alene.
 `dist\MillRunner\MillRunner.exe` starter raskere, men virker bare når hele mappa `dist\MillRunner`
 (med `_internal`) følger med.
+
+Mens programmet starter, vises et oppstartsbilde med en linje som følger det som faktisk lastes
+(Bluetooth, grensesnittet, vinduet, økta). Bildet kommer på skjermen pekeren står på, og
+hovedvinduet åpnes på den samme skjermen. `--no-splash` starter uten bildet.
 
 Menyen til venstre har fire sider: **Økt**, **Rute**, **Mølle** og **Innstillinger**. Feltet nederst
 med mølle, testmodus og startknappen er alltid synlig. Knappen starter det som hører til siden du
@@ -253,6 +259,23 @@ kort prøveøkt på et halvt minutt, så du ser hvordan det blir.
 
 Innstillingene lagres i `%APPDATA%\MillRunner\settings.json`.
 
+## Installasjon
+
+`MillRunner-oppsett.exe` legger programmet inn som et vanlig Windows-program:
+
+- Det installeres for deg som er logget inn, uten administratorrettigheter, i
+  `%LOCALAPPDATA%\Programs\MillRunner`. Der kan programmet fortsatt oppdatere seg selv.
+- Du får snarvei i startmenyen, og på skrivebordet hvis du krysser av for det.
+- Programmet står i **Innstillinger → Apper → Installerte apper** (og i «Programmer og funksjoner»),
+  og avinstalleres derfra. Løpere, løp, ruter og innstillinger i `%APPDATA%\MillRunner` blir liggende,
+  så de er der fortsatt hvis du installerer igjen.
+- En nyere `MillRunner-oppsett.exe` oppgraderer den som er installert. Det trengs sjelden: programmet
+  oppdaterer seg selv som før, og retter da også versjonen i lista over installerte programmer.
+- Oppsettprogrammet er ikke signert, så Windows SmartScreen kan advare første gang («Windows
+  beskyttet PC-en din»). Velg **Mer informasjon → Kjør likevel**.
+- Har du brukt enkeltfila eller mappa fra før, beholder du alt: dataene ligger på samme sted
+  uansett hvordan programmet er startet. De gamle programfilene kan du slette selv.
+
 ## Oppdatering
 
 Programmet ser etter ny versjon litt etter at det har startet (aldri mens en økt går). Finnes det
@@ -272,11 +295,15 @@ røres ikke, og egne eller endrede eksempeløkter i programmappa blir stående.
 
 **Lage en ny utgivelse:** øk `__version__` i `millrunner/__init__.py`, kjør `.\build.ps1`, og lag en
 utgivelse på GitHub med merket `v<versjon>` og filene `dist\MillRunner-enkeltfil.exe` og
-`dist\MillRunner.zip` (navnene må være akkurat disse):
+`dist\MillRunner.zip` (navnene må være akkurat disse), og oppsettprogrammet `dist\MillRunner-oppsett.exe`:
 
 ```powershell
-gh release create v2.14.0 dist\MillRunner-enkeltfil.exe dist\MillRunner.zip dist\T95-enkeltfil.exe dist\T95.zip --title "MillRunner 2.14.0" --notes "…"
+gh release create v2.15.0 dist\MillRunner-oppsett.exe dist\MillRunner-enkeltfil.exe dist\MillRunner.zip dist\T95-enkeltfil.exe dist\T95.zip --title "MillRunner 2.15.0" --notes "…"
 ```
+
+Oppsettprogrammet lages av `build.ps1` når [Inno Setup 6](https://jrsoftware.org/isinfo.php) er
+installert (`winget install JRSoftware.InnoSetup`). Oppdateringen i programmet bruker det ikke, bare
+enkeltfila og zip-pakka, så det er til for dem som installerer for første gang.
 
 `dist\T95-enkeltfil.exe` og `dist\T95.zip` er de samme filene under navnet programmet hadde før.
 Utgavene 2.12 og 2.13 leter etter akkurat de navnene, så de må ligge ved utgivelsen så lenge det
@@ -305,8 +332,14 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\python -m millrunner          # start programmet
 .venv\Scripts\python -m unittest discover tests
-.\build.ps1                                  # bygger dist\MillRunner\MillRunner.exe, pakka og enkeltfila
+.\build.ps1                                  # bygger dist\MillRunner\MillRunner.exe, pakka, enkeltfila og oppsettprogrammet
 ```
+
+Oppstartsbildet lages fra `assets/MillRunner.jpg`. I det bildet er framdriftslinja, den lille løperen
+og teksten malt inn; `tools/make_splash.py` fjerner dem og lagrer `assets/splash.jpg` og
+`assets/splash-runner.png`, så programmet kan tegne en ekte linje på samme sted. Bytter du ut
+bildet, kjør verktøyet på nytt (`build.ps1` gjør det også). Har det nye bildet linja et annet sted,
+må målene øverst i `millrunner/ui/splash.py` rettes.
 
 | Fil | Innhold |
 |---|---|
@@ -332,8 +365,11 @@ python -m venv .venv
 | `millrunner/ftms.py` | Bluetooth FTMS: søk, test, styring av fart og stigning |
 | `millrunner/overlay.py` | Overlay-vinduet (alltid øverst, klikk går gjennom) |
 | `millrunner/app.py` | Hovedvinduet: siden Økt, feltet nederst, filer og kjøring |
+| `millrunner/start.py` | Oppstarten: viser oppstartsbildet før resten av programmet lastes |
+| `millrunner/installed.py` | Versjonen i Windows' liste over installerte programmer (etter egen oppdatering) |
 | `millrunner/ui/theme.py` | Farger, skrift, ikoner og stilark |
 | `millrunner/ui/widgets.py` | Egne kontroller: knapper, brytere, tallfelt, navigasjon, varsler |
+| `millrunner/ui/splash.py` | Oppstartsbildet med framdriftslinja og løperen som følger den |
 | `millrunner/ui/chart.py` | Profilen (fart og stigning over tid) |
 | `millrunner/ui/steplist.py` | Lista over steg og gjentakelser |
 | `millrunner/ui/pages.py` | Sidene Mølle og Innstillinger |
@@ -351,5 +387,7 @@ python -m venv .venv
 | `millrunner/ui/summary.py` | Dialogen etter økta: send til Strava, importer i Garmin Connect |
 | `millrunner/ui/dialogs.py` | Spørsmål som legger seg over vinduet |
 | `tools/make_icon.py` | Lager programikonet `assets/millrunner.ico` |
+| `tools/make_splash.py` | Lager oppstartsbildet og bildet i oppsettprogrammet fra `assets/MillRunner.jpg` |
+| `installer/MillRunner.iss` | Oppsettprogrammet (Inno Setup): filer, snarveier, avinstallering |
 | `tools/mill_test.py` | Diagnoseverktøy for kommandolinja (scan, inspect, control) |
 | `tools/old_names.py` | Lager utgivelsesfilene med det gamle navnet (for utgavene 2.12 og 2.13) |

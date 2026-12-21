@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import ctypes
 import json
 import os
 import queue
@@ -16,7 +15,7 @@ from PySide6.QtGui import QAction, QColor, QKeySequence, QPainter, QPen, QRadial
 from PySide6.QtWidgets import (QApplication, QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QMainWindow, QMenu,
                                QStackedWidget, QVBoxLayout, QWidget)
 
-from . import activity, editing, ftms
+from . import activity, editing, ftms, installed
 from . import game as GM
 from . import ghost as G
 from . import live as L
@@ -31,6 +30,7 @@ from .awake import keep_awake
 from .engine import State, run_workout
 from .hotkey import GlobalHotkey
 from .overlay import Overlay
+from .start import set_app_id
 from .ui import dialogs
 from .ui import theme as T
 from .ui.chart import ProfileChart
@@ -162,9 +162,11 @@ class Rail(QWidget):
 # ====================================================================== hovedvindu
 
 class App(QMainWindow):
-    def __init__(self, args):
+    def __init__(self, args, progress=None):
         super().__init__()
         self.args = args
+        self._step = progress or (lambda *_a: None)     # melder framdrift til oppstartsbildet (ui/splash.py)
+        self._step(0.48, "Leser innstillinger …")
         self.settings = self._load_settings()
         U.set_mode(self.settings["speed_unit"])
         known = self.settings.get("profiles")
@@ -219,10 +221,12 @@ class App(QMainWindow):
         self.setWindowIcon(logo_icon())
         self.resize(1200, 800)
         self.setMinimumSize(1060, 690)
+        self._step(0.55, "Bygger vinduet …")
         self._build_ui()
         self._bind_keys()
         T.style_window(self)
 
+        self._step(0.90, "Åpner økta …")
         start = args.open or RN.renamed(self.settings.get("last_file"))
         if start and os.path.exists(start):
             self.open_file(start)
@@ -232,6 +236,7 @@ class App(QMainWindow):
                 self.workout = Workout.load(ex)
                 self.path = None
         self.refresh_all([(0,)] if self.workout.items else None)
+        self._step(0.97)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._poll)
         self.timer.start(150)
@@ -307,10 +312,14 @@ class App(QMainWindow):
         h.addLayout(main, 1)
         self.pages = QStackedWidget()
         self.pages.addWidget(self._build_editor())
+        self._step(0.64)
         self.page_route = RoutePage(self, SETTINGS_DIR, CACHE_DIR)
+        self._step(0.72)
         self.page_family = FamilyPage(self)
+        self._step(0.79)
         self.page_device = DevicePage(self)
         self.page_settings = SettingsPage(self)
+        self._step(0.86)
         self.pages.addWidget(self.page_route)
         self.pages.addWidget(self.page_family)
         self.pages.addWidget(self.page_device)
@@ -1714,16 +1723,23 @@ class App(QMainWindow):
 
 # ====================================================================== main
 
-def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="MillRunner")
+def parser() -> argparse.ArgumentParser:
+    # uten forkortelser: start.py ser på de samme argumentene og må forstå dem likt
+    ap = argparse.ArgumentParser(prog="MillRunner", allow_abbrev=False)
     ap.add_argument("--open", help="økt-fil å åpne")
     ap.add_argument("--simulate", type=float, help="kjør i testmodus med dette tempoet")
     ap.add_argument("--autostart", action="store_true", help="start økta med en gang (for testing)")
+    ap.add_argument("--no-splash", action="store_true", help="start uten oppstartsbildet")
     ap.add_argument("--selftest", metavar="FIL", help=argparse.SUPPRESS)
     ap.add_argument("--finish-update", metavar="EXE", help=argparse.SUPPRESS)   # se update.py
     ap.add_argument("--old-pid", type=int, default=0, help=argparse.SUPPRESS)
     ap.add_argument("--restart", action="store_true", help=argparse.SUPPRESS)
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None, splash=None) -> None:
+    """Starter programmet. splash er oppstartsbildet når start.py alt har vist det (se ui/splash.py)."""
+    args = parser().parse_args(argv)
     if args.finish_update:      # vi er den nye utgaven, startet fra nedlastingsmappa for å bytte ut den gamle
         base = UP.staging(sys.executable, os.path.join(CACHE_DIR, "oppdatering"))
         sys.exit(UP.finish_cli(args.finish_update, args.old_pid, args.restart, base))
@@ -1736,18 +1752,30 @@ def main(argv=None) -> None:
         with open(args.selftest, "w", encoding="utf-8") as f:
             f.write(res)
         return
-    if sys.platform == "win32":
-        try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("MillRunner.App")
-        except Exception:  # noqa: BLE001
-            pass
-    app = QApplication(sys.argv[:1])
+    set_app_id()
+    app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName(APP)
     T.apply(app)
+    step = splash.set if splash else None
+    if step:
+        step(0.45, "Leser innstillinger …")
     migrate()
-    win = App(args)
-    win.show()
-    QTimer.singleShot(250, win.ask_runner)
+    if getattr(sys, "frozen", False):       # har programmet oppdatert seg selv, skal lista i Windows vise ny versjon
+        installed.sync_version(sys.executable, __version__)
+    win = App(args, step)
+
+    def show() -> None:
+        if splash:
+            splash.center(win)
+        win.show()
+        win.raise_()
+        win.activateWindow()
+        QTimer.singleShot(250, win.ask_runner)
+
+    if splash:
+        splash.finish(show)     # linja glir helt fram og bildet tones ut før vinduet kommer
+    else:
+        show()
     sys.exit(app.exec())
 
 
