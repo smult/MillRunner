@@ -4,6 +4,24 @@ Windows-program for å lage intervalløkter og løpe ruter på en tredemølle me
 (laget for Master Fitness T95). Mens økta går vises et overlay øverst på skjermen, også over
 Netflix eller YouTube i fullskjerm. Programmet het T95 Intervall til og med versjon 2.13.
 
+![Fullskjermvisningen under et løp: kart, ghost, fart, kilometertider og høydeprofil](docs/skjermbilder/lopevisning.jpg)
+
+## Skjermbilder
+
+| | |
+|---|---|
+| ![Siden Økt](docs/skjermbilder/okt.png)<br>**Økt** – bygg intervalløkta steg for steg | ![Eksempeløkter](docs/skjermbilder/eksempler.png)<br>**Eksempler** – 18 ferdige økter |
+| ![Siden Rute](docs/skjermbilder/rute.png)<br>**Rute** – kart og høydeprofil, mølla følger bakkene | ![Kjente løp](docs/skjermbilder/kjente-lop.png)<br>**Kjente løp** – løyper som følger med |
+| ![Barnevisningen](docs/skjermbilder/barnevisning.jpg)<br>**Barnevisning** – stjerner i løypa og ghost å løpe mot | ![Ferdig](docs/skjermbilder/ferdig.jpg)<br>**I mål** – bestetid, stjerner og merker |
+| ![Siden Familie](docs/skjermbilder/familie.png)<br>**Familie** – ukas tavle, felles reise og merker | ![Oppsummering](docs/skjermbilder/oppsummering.png)<br>**Etter økta** – send til Strava eller Garmin Connect |
+
+![Overlayet: nedtelling, steget som går og varsel før neste steg](docs/skjermbilder/overlay.png)
+
+**Overlayet** ligger over det du ellers ser på: nedtelling, steget som går, og varsel før neste steg.
+
+Løperne og tallene i bildene er oppdiktet. Kart: © Kartverket. Bildene lages på nytt med
+`tools/make_screenshots.py`.
+
 ## Bruk
 
 Start `dist\MillRunner\MillRunner.exe`, eller kjør `MillRunner.pyw` med Python.
@@ -422,6 +440,7 @@ må målene øverst i `millrunner/ui/splash.py` rettes.
 | `millrunner/ui/pickdialog.py` | Velgeren for eksempeløkter og kjente løp |
 | `tools/make_icon.py` | Lager programikonet `assets/millrunner.ico` |
 | `tools/make_routes.py` | Lager løypene i `eksempler/ruter` fra arrangørenes GPX-filer og OpenStreetMap |
+| `tools/make_screenshots.py` | Lager skjermbildene i `docs/skjermbilder` fra programmets egne vinduer, med oppdiktede løpere |
 | `tools/make_splash.py` | Lager oppstartsbildet og bildet i oppsettprogrammet fra `assets/MillRunner.jpg` |
 | `installer/MillRunner.iss` | Oppsettprogrammet (Inno Setup): filer, snarveier, avinstallering |
 | `tools/mill_test.py` | Diagnoseverktøy for kommandolinja (scan, inspect, control) |
